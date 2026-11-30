@@ -34,6 +34,7 @@ jobs:
           SRC=""; BEST=-1
           for f in *.html; do
             [ -f "$f" ] || continue
+            [ "$f" = "privacy-policy.html" ] && continue   # махфийлик сиёсати — дастур саҳифаси эмас
             T=$(git log -1 --format=%ct -- "$f"); T=${T:-0}
             if [ "$T" -ge "$BEST" ]; then BEST=$T; SRC="$f"; fi
           done
@@ -46,7 +47,7 @@ jobs:
       - name: Hisoblash mantiqini tekshirish
         run: |
           cat > hz-test.mjs <<'MJS'
-          // «Туҳр» ҳисоблаш мантиқи тести: HZ.compute ва HZ.timeline натижалари
+          // «Tuhr» ҳисоблаш мантиқи тести: HZ.compute ва HZ.timeline натижалари
           // олдиндан сақланган «олтин» намуналар билан солиштирилади.
           // Ишлатиш:  node hz-test.mjs index.html            -> текшириш
           //           node hz-test.mjs index.html --write    -> янги намуналарни чиқариш
@@ -148,7 +149,7 @@ jobs:
           cat > capacitor.config.json <<'JSON'
           {
             "appId": "uz.tuhr.app",
-            "appName": "Туҳр",
+            "appName": "Tuhr",
             "webDir": "www",
             "server": { "androidScheme": "https" },
             "android": { "backgroundColor": "#F5DDE5", "adjustMarginsForEdgeToEdge": "auto" },
@@ -283,7 +284,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           V="1.0.${{ github.run_number }}"
-          gh release create "v$V" "tuhr-$V.apk" --title "Туҳр $V" \
+          gh release create "v$V" "tuhr-$V.apk" "tuhr-$V.aab" --title "Tuhr $V" \
             --notes "Yuklab olish: pastdagi tuhr-$V.apk faylini bosing. Eski versiya ustidan o'rnatiladi, ma'lumotlar saqlanib qoladi."
 
       - name: Fayllarni saqlash
