@@ -12,7 +12,7 @@ on:
       - .github/ios/screens-inject.mjs
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   TZ: Asia/Samarkand
@@ -162,6 +162,14 @@ jobs:
           name: appstore-screenshots-raw
           path: shots/*.png
           if-no-files-found: ignore
+
+      - name: Skrinshotlarni GitHub pre-release'ga yuklash
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls out/*.png >/dev/null 2>&1 || { echo "out yo'q"; exit 0; }
+          gh release create "ios-screens-${{ github.run_number }}" out/*.png --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease --title "iOS screens ${{ github.run_number }}" --notes "App Store screenshots (6.9 inch)"
 
       - uses: actions/upload-artifact@v4
         if: failure()
