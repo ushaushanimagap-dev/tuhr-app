@@ -1903,6 +1903,7 @@ function sheet(html,onClose){
   el.addEventListener('click',e=>{ if(e.target===el||e.target.closest('.shx')) close(); });
   window.TuhrSheetClose=close; return el.querySelector('.shb');
 }
+window.TuhrSheet=sheet;
 let TICK=0;
 function tool(k,G){
   const D=pd();
@@ -2877,7 +2878,7 @@ function renderKD(sub){ if(arguments.length) KD_SUB=sub||'';
     <p class="hint" style="margin-top:10px">Ҳар бир банд рисоладаги тегишли бўлимга олиб боради.</p></div>
 `;
   K.mark=`  <div class="card"><p class="label">Белгилаш</p>
-    ${ongoingE?`<p>Қон <b>${fdt(PT(ongoingE.a))}</b> дан бери давом этмоқда (${CNAME[ongoingE.c]||''}).</p>
+    ${ongoingE?`<p>Қон <b>${fdt(PT(ongoingE.a))}</b> дан бери давом этмоқда (${CNAME[ongoingE.c]||''}). <button type="button" class="link-sec" id="kdEditA" style="margin:0">Вақтни ўзгартириш</button></p>
       <div class="kdrow"><div class="fld"><label for="kdStop">Тўхтаган вақт</label><input type="datetime-local" id="kdStop" value="${toLocal(now)}"></div><button class="btn primary" id="kdStopB">Қон тўхтади</button></div>
       <p class="hint">Пахта оппоқ бўлиб қолган пайтни «тўхтади» деб белгиланг; пахтанинг ранги олинган пайтдаги ҳолатига қараб эътибор қилинади.</p>`
     :`<div class="kdrow"><div class="fld"><label for="kdStart">Бошланган вақт</label><input type="datetime-local" id="kdStart" value="${toLocal(now)}"></div>
@@ -2976,9 +2977,10 @@ function kdBind(D,now){
   const R=()=>{ kdSave(); renderKD(); };
   const RT=KD_SUB==='sozlama'?$('#p-sozlama'):$('#p-kundalik');
   const on=(id,ev,fn)=>{ const el=$('#'+id); if(el) el.addEventListener(ev,fn); };
-  on('kdStartB','click',()=>{ const a=$('#kdStart').value; if(!PT(a)) return; KD.log.push({id:kid(),a,b:null,c:$('#kdColor').value}); R(); });
-  on('kdStopB','click',()=>{ const e=KD.log.find(x=>!x.b&&x.c!=='oq'); const b=$('#kdStop').value; if(!e||!PT(b)) return; if(PT(b)<=PT(e.a)){ alert('Тўхтаган вақт бошланган вақтдан кейин бўлиши керак.'); return; } e.b=b; R(); });
-  on('kdMadd','click',()=>{ const a=$('#kdMa').value, b=$('#kdMb').value; if(!PT(a)||!PT(b)||PT(b)<=PT(a)){ alert('Иккала вақтни тўғри киритинг.'); return; } KD.log.push({id:kid(),a,b,c:$('#kdMc').value}); R(); });
+  on('kdEditA','click',()=>hqSheet('edit'));
+  on('kdStartB','click',()=>{ const a=$('#kdStart').value; if(!PT(a)) return; { const bad=kdCheck(a,null,null); if(bad){ alert(bad); return; } } KD.log.push({id:kid(),a,b:null,c:$('#kdColor').value}); R(); });
+  on('kdStopB','click',()=>{ const e=KD.log.find(x=>!x.b&&x.c!=='oq'); const b=$('#kdStop').value; if(!e||!PT(b)) return; { const bad=kdCheck(e.a,b,e.id); if(bad){ alert(bad); return; } } e.b=b; R(); });
+  on('kdMadd','click',()=>{ const a=$('#kdMa').value, b=$('#kdMb').value; if(!PT(a)||!PT(b)){ alert('Иккала вақтни тўғри киритинг.'); return; } { const bad=kdCheck(a,b,null); if(bad){ alert(bad); return; } } KD.log.push({id:kid(),a,b,c:$('#kdMc').value}); R(); });
   on('kdGusl','click',()=>{ const s=kdState(kdDerive(Date.now()),Date.now()).guslPending; if(s){ KD.gusl[s.a]=Date.now(); R(); } });
   RT.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(!confirm('Бу ёзув ўчирилсинми?')) return; KD.log=KD.log.filter(e=>e.id!==b.dataset.del); R(); });
   RT.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=()=>{ if(!confirm('Ўчирилсинми?')) return; KD.births=KD.births.filter(e=>e.id!==b.dataset.bdel); R(); });
@@ -3246,6 +3248,54 @@ function dialHtml(col,aria){
     s+=`<line class="${c}" x1="${(cx+r1*Math.cos(a)).toFixed(1)}" y1="${(cy-r1*Math.sin(a)).toFixed(1)}" x2="${(cx+r2*Math.cos(a)).toFixed(1)}" y2="${(cy-r2*Math.sin(a)).toFixed(1)}" stroke-width="${big?12:8.5}"/>`; }
   return `<svg class="shdial" viewBox="0 0 300 160" role="img" aria-label="${aria}">${s}</svg>`;
 }
+/* ---- қон вақтини текшириш: келажак эмас, тўхташ бошланишдан кейин, бошқа ёзув билан устма-уст эмас ---- */
+function kdCheck(a,b,selfId){ const ta=PT(a), now=Date.now();
+  if(ta==null) return 'Бошланган сана ва вақтни киритинг.';
+  if(ta>now) return 'Бошланган вақт келажакда бўлиши мумкин эмас.';
+  let tb=null; if(b!=null){ tb=PT(b); if(tb==null) return 'Тўхтаган сана ва вақтни киритинг.';
+    if(tb>now) return 'Тўхтаган вақт келажакда бўлиши мумкин эмас.';
+    if(tb<=ta) return 'Тўхтаган вақт бошланган вақтдан кейин бўлиши керак.'; }
+  const end=tb==null?now:tb;
+  const hit=KD.log.find(x=>{ if(x.id===selfId||x.c==='oq') return false; const xa=PT(x.a); if(xa==null) return false; const xb=x.b?PT(x.b):now; return xb!=null&&ta<xb&&end>xa; });
+  if(hit) return `Бу вақт олдин киритилган ёзув (${fdt(PT(hit.a))} → ${hit.b?fdt(PT(hit.b)):'ҳозиргача'}) билан устма-уст тушади. Вақтни текширинг.`;
+  return ''; }
+/* ---- «Қон бошланди» / «Қон тўхтади»: сана ва вақтни танлаш ойнаси ----
+   mode: start — янги қон; stop — давом этаётган қон тўхтади; edit — давом этаётган қоннинг бошланган вақтини тузатиш;
+   add — ўтган (тугаган) қонни қўшиш. Ёзув шакли ўзгармайди: {id, a:'YYYY-MM-DDTHH:mm', b, c}. */
+function hqSheet(mode){
+  const e=KD.log.find(x=>!x.b&&x.c!=='oq'&&PT(x.a)!=null);
+  if((mode==='stop'||mode==='edit')&&!e) return; if(mode==='start'&&e) return;
+  if(!window.TuhrSheet){ go('#kundalik'); return; }
+  const nl=toLocal(Date.now()), today=nl.slice(0,10);
+  const TT={start:'Қон бошланди',stop:'Қон тўхтади',edit:'Бошланган вақтни ўзгартириш',add:'Ўтган қонни қўшиш'}[mode];
+  const HT={start:'Қон бошланган сана ва вақтни танланг. Ҳозир бошланган бўлса, ўзгартирмасдан «Сақлаш»ни босинг.',
+    stop:'Қон тўхтаган сана ва вақтни танланг. Пахта оппоқ бўлиб қолган пайтни белгиланг.',
+    edit:'Давом этаётган қон қачон бошланганини тузатинг.',
+    add:'Аввал кўрилган ва тугаган қоннинг бошланган ва тўхтаган вақтини киритинг.'}[mode];
+  const pair=(p,lb,v)=>`<div class="hqf"><div class="fld"><label for="${p}D">${lb} сана</label><input type="date" id="${p}D" max="${today}" value="${v?v.slice(0,10):''}"></div><div class="fld"><label for="${p}T">${lb} вақт</label><input type="time" id="${p}T" value="${v?v.slice(11,16):''}"></div></div>`;
+  const B=TuhrSheet(`<h3>${TT}</h3><p class="hint">${HT}</p>
+    ${mode==='stop'?`<p class="hqinfo">Бошланган: <b>${fdt(PT(e.a))}</b></p>`:''}
+    ${mode==='stop'?'':pair('hqA','Бошланган',mode==='edit'?e.a:mode==='start'?nl:'')}
+    ${mode==='stop'||mode==='add'?pair('hqB','Тўхтаган',mode==='stop'?nl:''):''}
+    ${mode==='add'?`<div class="fld hqc"><label for="hqC">Ранги</label><select id="hqC">${COLORS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>`:''}
+    <p class="err hqerr" role="alert" hidden></p>
+    <div class="shrow hqbtns"><button type="button" class="btn" id="hqCancel">Бекор қилиш</button><button type="button" class="btn primary" id="hqSave">Сақлаш</button></div>`);
+  B.parentNode.classList.add('hqsh');
+  const g=id=>B.querySelector('#'+id), val=p=>{ const d=g(p+'D'), t=g(p+'T'); return d&&t&&d.value&&t.value?d.value+'T'+t.value:''; };
+  const err=t=>{ const m=B.querySelector('.hqerr'); m.textContent=t; m.hidden=!t; };
+  g('hqCancel').onclick=()=>{ if(window.TuhrSheetClose) TuhrSheetClose(); };
+  g('hqSave').onclick=()=>{
+    const a=mode==='stop'?e.a:val('hqA'), b=mode==='stop'||mode==='add'?val('hqB'):null;
+    if(mode!=='stop'&&!a){ err('Бошланган сана ва вақтни киритинг.'); return; }
+    if(b===''){ err('Тўхтаган сана ва вақтни киритинг.'); return; }
+    const bad=kdCheck(a,b,mode==='stop'||mode==='edit'?e.id:null); if(bad){ err(bad); return; }
+    if(mode==='start'){ const id=kid(); KD.log.push({id,a,b:null,c:'qizil'}); HQ={msg:`Ёзилди: қон бошланиши — ${fdt(PT(a))}.`,undo:{t:'start',id},t:Date.now()}; }
+    else if(mode==='stop'){ e.b=b; HQ={msg:`Ёзилди: қон тўхташи — ${fdt(PT(b))}.`,undo:{t:'stop',id:e.id},t:Date.now()}; }
+    else if(mode==='edit'){ const old=e.a; e.a=a; HQ={msg:`Бошланган вақт ўзгартирилди — ${fdt(PT(a))}.`,undo:{t:'edit',id:e.id,a:old},t:Date.now()}; }
+    else { const id=kid(); KD.log.push({id,a,b,c:g('hqC').value}); HQ={msg:`Қўшилди: ${fdt(PT(a))} → ${fdt(PT(b))}.`,undo:{t:'start',id},t:Date.now()}; }
+    kdSave(); if(window.TuhrSheetClose) TuhrSheetClose(); try{ route(); }catch(_){ renderHome(); } };
+}
+window.TuhrHqSheet=hqSheet;
 function renderHome(){
   const now=Date.now(); const P=KD.prof;
   let D=null,S=null,st=null;
@@ -3289,6 +3339,7 @@ function renderHome(){
     hero=`<div class="shstack"><div class="shb2" aria-hidden="true"></div><div class="shb1" aria-hidden="true"></div>
       <div class="shhero">${prayHtml(now,inH)}${dialHtml(col,aria)}<div class="shnum" aria-hidden="true"><b>${big}</b>${suf?`<span>${suf}</span>`:''}</div>${chip}${ph}${note}</div></div>
       <div class="shacts"><button type="button" class="btn${op?'':' primary'}" id="hqStart"${op?' disabled':''}>${SHI.drop}<span>Қон бошланди</span></button><button type="button" class="btn${op?' primary':''}" id="hqStop"${op?'':' disabled'}>${SHI.dropcheck}<span>Қон тўхтади</span></button></div>
+      <div class="hqlinks">${op?`<button type="button" class="link-sec" id="hqEdit">Бошланган: ${fdt(PT(op.a))} · <u>Вақтни ўзгартириш</u></button>`:''}<button type="button" class="link-sec" id="hqAdd">+ Ўтган қонни қўшиш</button></div>
       ${fresh?`<div class="qbar shqbar"><span class="qmsg${HQ.bad?' warn':''}">${HQ.msg}${HQ.undo?'<button class="btn" id="hqUndo">Бекор қилиш</button>':''}</span></div>`:''}`;
   }
 
@@ -3301,14 +3352,14 @@ function renderHome(){
   prayBind();
   { const dq=dqToday(now), o=()=>dqOpen(dq); const a=$('#dqGo'), q=$('#dqQ'); if(a) a.onclick=o; if(q) q.onclick=o; }
   const hr=$('#hReg'); if(hr) hr.onclick=()=>obOpen(1);
-  const hqa=$('#hqStart'); if(hqa) hqa.onclick=()=>{ if(KD.log.find(x=>!x.b&&x.c!=='oq'&&PT(x.a)!=null)) return; const id=kid(); KD.log.push({id,a:toLocal(Date.now()),b:null,c:'qizil'}); kdSave();
-    HQ={msg:`Ёзилди: қон бошланиши — ${fdt(Date.now())}.`,undo:{t:'start',id},t:Date.now()}; renderHome(); };
-  const hqb=$('#hqStop'); if(hqb) hqb.onclick=()=>{ const e=KD.log.find(x=>!x.b&&x.c!=='oq'&&PT(x.a)!=null); if(!e) return;
-    const b=toLocal(Date.now()); if(PT(b)<=PT(e.a)){ HQ={msg:'Тўхташ вақти бошланиш вақтидан кейин бўлиши керак — вақтни Тақвимимда қўлда киритинг.',undo:null,t:Date.now(),bad:true}; renderHome(); return; }
-    e.b=b; kdSave(); HQ={msg:`Ёзилди: қон тўхташи — ${fdt(Date.now())}.`,undo:{t:'stop',id:e.id},t:Date.now()}; renderHome(); };
+  const hqa=$('#hqStart'); if(hqa) hqa.onclick=()=>hqSheet('start');
+  const hqb=$('#hqStop'); if(hqb) hqb.onclick=()=>hqSheet('stop');
+  const hqe=$('#hqEdit'); if(hqe) hqe.onclick=()=>hqSheet('edit');
+  const hqd=$('#hqAdd'); if(hqd) hqd.onclick=()=>hqSheet('add');
   const hqu=$('#hqUndo'); if(hqu) hqu.onclick=()=>{ const u=HQ.undo;
     if(u&&u.t==='start'){ const i=KD.log.findIndex(x=>x.id===u.id); if(i>=0) KD.log.splice(i,1); }
     else if(u&&u.t==='stop'){ const e=KD.log.find(x=>x.id===u.id); if(e) e.b=null; }
+    else if(u&&u.t==='edit'){ const e=KD.log.find(x=>x.id===u.id); if(e&&u.a) e.a=u.a; }
     kdSave(); HQ={msg:'',undo:null,t:0}; renderHome(); };
   if(window.TuhrPreg) TuhrPreg();
   const pgt=$('#hPgTile'); if(pgt) pgt.onclick=()=>{ if(window.TuhrPregToggle) TuhrPregToggle(); };
@@ -5486,6 +5537,17 @@ details.qa summary>span{min-width:0;overflow-wrap:anywhere}
 @media (max-width:480px){.qrow{grid-template-columns:24px minmax(0,1fr) 44px}}
 
 
+
+/* ---------- қон вақтини танлаш ойнаси ва бош саҳифадаги ҳаволалар ---------- */
+.hqlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin:6px 10px 0}
+.hqlinks .link-sec{margin:0;font-size:14px;text-align:center}
+.hqlinks .link-sec u{text-decoration-thickness:1.5px;text-underline-offset:3px}
+#tuhrSheet .hqf{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;margin:0 0 12px}
+#tuhrSheet .hqc{margin:0 0 12px}
+#tuhrSheet .hqinfo{margin:0 0 12px;font-size:15px}
+#tuhrSheet .hqerr{margin:0 0 12px!important;font-weight:700}
+#tuhrSheet .hqbtns{margin:6px 0 0;flex-wrap:nowrap}
+#tuhrSheet .hqbtns .btn{flex:1 1 0;min-height:52px}
 </style>
 
 </body></html>
