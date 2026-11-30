@@ -1,6 +1,6 @@
 {
   "appId": "uz.tuhr.app",
-  "appName": "Туҳр",
+  "appName": "Tuhr",
   "webDir": "www",
   "ios": { "backgroundColor": "#F5DDE5", "contentInset": "never" },
   "plugins": {

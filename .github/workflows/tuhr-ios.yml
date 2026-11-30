@@ -194,7 +194,7 @@ jobs:
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath build/export \
             -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee export.log
-          echo "Yuklandi: Туҳр ${{ needs.prep.outputs.version }} (build ${{ needs.prep.outputs.build }}). App Store Connect > TestFlight'da 10–30 daqiqada ko'rinadi."
+          echo "Yuklandi: Tuhr ${{ needs.prep.outputs.version }} (build ${{ needs.prep.outputs.build }}). App Store Connect > TestFlight'da 10–30 daqiqada ko'rinadi."
 
       - name: Kalitni o'chirish
         if: always()

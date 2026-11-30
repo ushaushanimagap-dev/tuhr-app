@@ -56,7 +56,7 @@ ruby "$HERE/configure.rb" ios/App/App.xcodeproj "$VERSION" "$BUILD" "$TEAM"
 
 echo "== Info.plist"
 PL=ios/App/App/Info.plist
-plutil -replace CFBundleDisplayName -string "Туҳр" "$PL"
+plutil -replace CFBundleDisplayName -string "Tuhr" "$PL"
 plutil -replace ITSAppUsesNonExemptEncryption -bool NO "$PL"
 # Namoz vaqtlari uchun joylashuv (WKWebView navigator.geolocation) — faqat tugma bosilganda so'raladi
 plutil -replace NSLocationWhenInUseUsageDescription -string "Намоз вақтларини турган жойингиз бўйича ҳисоблаш учун жойлашув керак. Жойлашув фақат шу телефонда сақланади ва ҳеч қаерга юборилмайди." "$PL"
