@@ -284,7 +284,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           V="1.0.${{ github.run_number }}"
-          gh release create "v$V" "tuhr-$V.apk" --title "Tuhr $V" \
+          gh release create "v$V" "tuhr-$V.apk" "tuhr-$V.aab" --title "Tuhr $V" \
             --notes "Yuklab olish: pastdagi tuhr-$V.apk faylini bosing. Eski versiya ustidan o'rnatiladi, ma'lumotlar saqlanib qoladi."
 
       - name: Fayllarni saqlash
