@@ -2021,15 +2021,15 @@ const KN={h:'Ҳайз',n:'Нифос',i:'Истеҳоза',p:'Поклик',q:'�
 const SECIDX=Object.fromEntries(RISOLA.map((s,i)=>[s.id,i]));
 
 /* ---------- ранг (Шафақ): Бинафша · Пушти · Қизил ----------
-   Калит: hayz-skin. Янги қийматлардан бири сақланган бўлса — ранг танланган; эски қиймат (gulbog/feruza/marvarid)
-   ёки калит бўлмаса, фақат кўриниш учун мос ранг қўйилади ва ҳеч нарса ёзилмайди: танлаш ойнаси бир марта чиқади. */
+   Калит: hayz-skin. Ранг танлаш ойнаси йўқ: калит бўлмаса — Пушти (ёзилмайди, Созламалар → Кўриниш → Ранг'да танланади);
+   эски қиймат (gulbog/feruza/marvarid) янгисига айлантирилиб сақланади — танланган ранг сақланиб қолади. */
 const SKINS=['binafsha','pushti','qizil'], SKOLD={gulbog:'pushti',feruza:'binafsha',marvarid:'qizil'};
 function setSkin(k,save){ if(SKINS.indexOf(k)<0) k=SKOLD[k]||'pushti'; document.documentElement.setAttribute('data-skin',k);
   if(save!==false) try{localStorage.setItem('hayz-skin',k);}catch(e){}
   document.querySelectorAll('.skn button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k)); }
 window.TuhrSetSkin=setSkin;
 document.querySelectorAll('.skn button').forEach(b=>b.onclick=()=>setSkin(b.dataset.k));
-(()=>{ let k=null; try{ k=localStorage.getItem('hayz-skin'); }catch(e){} setSkin(k,SKINS.indexOf(k)>=0); })();
+(()=>{ let k=null; try{ k=localStorage.getItem('hayz-skin'); }catch(e){} setSkin(k,SKINS.indexOf(k)>=0||!!SKOLD[k]); })();
 
 /* ---------- theme ---------- */
 function setTheme(m){ const r=document.documentElement; if(m==='auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme',m);
@@ -5485,97 +5485,7 @@ details.qa summary>span{min-width:0;overflow-wrap:anywhere}
 .qrow{grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 44px}
 @media (max-width:480px){.qrow{grid-template-columns:24px minmax(0,1fr) 44px}}
 
-/* ---------- ранг танлаш ойнаси ---------- */
-#tuhrPick{position:fixed;inset:0;z-index:99;overflow-y:auto;overscroll-behavior:contain;background:var(--s-base);
-  background-image:radial-gradient(420px 320px at 105% -4%,var(--s-aur1),transparent 70%),radial-gradient(380px 360px at -18% 30%,var(--s-aur2),transparent 70%),radial-gradient(420px 360px at 90% 92%,var(--s-aur3),transparent 70%);
-  padding:max(18px,env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom,0px));font-family:var(--ui);color:var(--s-ink)}
-body.tpk-open{overflow:hidden}
-.tpk{max-width:460px;margin:0 auto;display:flex;flex-direction:column;min-height:100%}
-.tpk-orb{align-self:center;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;margin-top:4px;color:var(--s-ink);background:linear-gradient(140deg,var(--s-accent),var(--s-primaryTint2));box-shadow:var(--s-clay)}
-.tpk-orb svg{width:28px;height:28px}
-.tpk h2{text-align:center;font-size:clamp(27px,8vw,32px);font-weight:900;margin:14px 0 0;letter-spacing:-.01em}
-.tpk-s{text-align:center;font-size:15px;font-weight:600;color:var(--s-muted);line-height:1.45;margin:8px 10px 0}
-.tpk-s b{color:var(--s-ink);font-weight:800}
-.tpk-opts{display:flex;flex-direction:column;gap:16px;margin:22px 0 22px}
-.tpk-o{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:150px;padding:14px 16px 14px 14px;border:0;border-radius:34px;text-align:left;cursor:pointer;color:var(--s-ink);
-  background:var(--s-surface);box-shadow:var(--s-clay);font-family:var(--ui);transition:box-shadow .25s var(--s-ease),transform .2s var(--s-ease);-webkit-tap-highlight-color:transparent}
-.tpk-o:active{transform:scale(.985)}
-.tpk-o[aria-checked="true"]{box-shadow:0 0 0 3px var(--s-primary),0 20px 30px -14px rgba(var(--s-pRGB),.5),var(--s-rim)}
-.tpk-mini{flex:none;width:136px;height:122px;border-radius:24px;padding:10px 8px 8px;display:flex;flex-direction:column;align-items:center;overflow:hidden;
-  background:radial-gradient(120px 90px at 100% 0,rgba(var(--m-accRGB),.55),transparent 70%),radial-gradient(120px 90px at 0 100%,rgba(var(--m-t2RGB),.7),transparent 70%),var(--m-base);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
-.tpk-mh{width:100%;height:14px;border-radius:7px;display:flex;align-items:center;gap:4px;padding:0 5px;background:var(--m-surface);margin-bottom:6px;opacity:.9}
-.tpk-mh i{width:8px;height:8px;border-radius:50%;background:var(--m-primary)}
-.tpk-mh s{height:4px;border-radius:2px;flex:1;background:var(--m-ink);opacity:.3}
-.tpk-dw{background:var(--m-surface);border-radius:16px;width:100%;padding:6px 0 7px;display:flex;justify-content:center;box-shadow:0 6px 10px -6px rgba(0,0,0,.3)}
-.tpk-dw svg{display:block;width:104px;height:56px}
-.tpk-dw line{stroke-linecap:round}
-.tpk-dw line.h{stroke:var(--m-hayz)} .tpk-dw line.p{stroke:var(--m-pokPetal)} .tpk-dw line.d{stroke:var(--m-accentDeep)} .tpk-dw line.t{stroke:var(--m-track)}
-.tpk-mc{display:flex;gap:4px;margin-top:7px;width:100%;justify-content:center}
-.tpk-mc i{height:12px;border-radius:6px;display:block}
-.tpk-mc i:nth-child(1){width:40px;background:var(--m-pokTint);box-shadow:inset 0 0 0 1px var(--m-pokBorder)}
-.tpk-mc i:nth-child(2){width:34px;background:linear-gradient(160deg,var(--m-primary2),var(--m-primary))}
-.tpk-mc i:nth-child(3){width:20px;background:var(--m-accent)}
-.tpk-nm{flex:1;min-width:0}
-.tpk-nm b{display:block;font-size:22px;font-weight:900;line-height:1.15}
-.tpk-sw{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.tpk-sw i{width:20px;height:20px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.12)}
-.tpk-sw i:nth-child(1){background:var(--m-primary)} .tpk-sw i:nth-child(2){background:var(--m-accent)} .tpk-sw i:nth-child(3){background:var(--m-hayz)} .tpk-sw i:nth-child(4){background:var(--m-pokPetal)}
-.tpk-chk{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--s-track);box-shadow:var(--s-press);color:transparent}
-.tpk-chk svg{width:20px;height:20px}
-.tpk-o[aria-checked="true"] .tpk-chk{background:linear-gradient(160deg,var(--s-primary2),var(--s-primary));color:var(--s-onPrimary);box-shadow:0 8px 14px -6px rgba(var(--s-pRGB),.7)}
-.tpk-go{margin-top:auto;width:100%;min-height:62px;border-radius:24px;font-size:18px;font-weight:900}
-@media (max-width:359px){.tpk-mini{width:112px;height:110px}.tpk-dw svg{width:88px;height:48px}.tpk-nm b{font-size:19px}}
-@media (prefers-reduced-motion:reduce){.tpk-o{transition:none}}
 
 </style>
-<script id="tuhr-shafaq-js">
-/* ================= ШАФАҚ: РАНГ ТАНЛАШ ОЙНАСИ =================
-   Калит ўзгармади: hayz-skin. Унда binafsha | pushti | qizil турган бўлса — ранг аллақачон танланган, ойна чиқмайди.
-   Калит йўқ (янги фойдаланувчи) ёки эски қиймат (gulbog / feruza / marvarid — янгиланишдан олдинги дизайн) бўлса,
-   ойна бир марта чиқади; «Давом этиш» босилганда янги қиймат ёзилади ва ойна бошқа чиқмайди.
-   Ойна кириш саҳифаси ва PIN қулфи остида туради: улар ёпилгач кўринади, рўйхатдан ўтиш ойнасидан олдин. */
-(function(){
-const R=document.documentElement, SK=['binafsha','pushti','qizil'], OLD={gulbog:'pushti',feruza:'binafsha',marvarid:'qizil'};
-let k=null; try{ k=localStorage.getItem('hayz-skin'); }catch(e){ return; }
-if(SK.indexOf(k)>=0) return;
-let sel=R.getAttribute('data-skin'); if(SK.indexOf(sel)<0) sel=OLD[k]||'pushti';
-const NM={binafsha:'Бинафша',pushti:'Пушти',qizil:'Қизил'};
-const SV=(p,w)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w||1.9}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const PAL=SV('<path d="M12 3a9 9 0 0 0 0 18c1.3 0 2-.8 2-1.8 0-1.4-1.2-1.7-1.2-3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.1"/><circle cx="10" cy="7" r="1.1"/><circle cx="15" cy="7.2" r="1.1"/>');
-const CHK=SV('<path d="m5 12.5 4.5 4.5L19 7.5"/>',3);
-let dial=''; for(let i=0;i<30;i++){ const a=Math.PI-(i+.5)*Math.PI/30, d=i+1, big=d===12, r1=big?96:104, r2=big?148:132, c=d<=5?'h':d<12?'p':big?'d':'t';
-  dial+=`<line class="${c}" x1="${(150+r1*Math.cos(a)).toFixed(1)}" y1="${(152-r1*Math.sin(a)).toFixed(1)}" x2="${(150+r2*Math.cos(a)).toFixed(1)}" y2="${(152-r2*Math.sin(a)).toFixed(1)}" stroke-width="${big?14:11}"/>`; }
-const el=document.createElement('div'); el.id='tuhrPick'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-labelledby','tpkT');
-el.innerHTML=`<div class="tpk"><span class="tpk-orb">${PAL}</span><h2 id="tpkT">Ранг танланг</h2>
-<p class="tpk-s">Кейинроқ <b>Созламалар → Кўриниш</b> бўлимида истаган вақтда ўзгартира оласиз</p>
-<div class="tpk-opts" role="radiogroup" aria-labelledby="tpkT">${SK.map(t=>`<button type="button" class="tpk-o" role="radio" data-k="${t}" aria-checked="false" tabindex="-1">
-<span class="tpk-mini" data-th="${t}" aria-hidden="true"><span class="tpk-mh"><i></i><s></s></span><span class="tpk-dw"><svg viewBox="0 0 300 160">${dial}</svg></span><span class="tpk-mc"><i></i><i></i><i></i></span></span>
-<span class="tpk-nm"><b>${NM[t]}</b><span class="tpk-sw" data-th="${t}" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span class="tpk-chk" aria-hidden="true">${CHK}</span></button>`).join('')}</div>
-<button type="button" class="btn primary tpk-go">Давом этиш</button></div>`;
-document.body.append(el); document.body.classList.add('tpk-open');
-const opts=el.querySelector('.tpk-opts');
-function pick(t){ sel=t; R.setAttribute('data-skin',t);   /* жонли кўриниш; сақлаш — «Давом этиш»да */
-  opts.querySelectorAll('.tpk-o').forEach(b=>{ const on=b.dataset.k===t; b.setAttribute('aria-checked',on); b.tabIndex=on?0:-1; }); }
-pick(sel);
-opts.addEventListener('click',e=>{ const b=e.target.closest('.tpk-o'); if(b) pick(b.dataset.k); });
-opts.addEventListener('keydown',e=>{ const i=SK.indexOf(sel); let j=-1;
-  if(e.key==='ArrowDown'||e.key==='ArrowRight') j=(i+1)%3; else if(e.key==='ArrowUp'||e.key==='ArrowLeft') j=(i+2)%3; if(j<0) return;
-  e.preventDefault(); pick(SK[j]); const b=opts.querySelector(`[data-k="${SK[j]}"]`); if(b) b.focus(); });
-let closed=false;
-function done(){ if(closed) return; closed=true;
-  if(window.TuhrSetSkin) TuhrSetSkin(sel); else try{ localStorage.setItem('hayz-skin',sel); }catch(e){}
-  document.body.classList.remove('tpk-open');
-  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(RM||!el.animate){ el.remove(); return; }
-  try{ el.animate([{opacity:1},{opacity:0}],{duration:220,easing:'ease-out',fill:'forwards'}).onfinish=()=>el.remove(); }catch(e){ el.remove(); } }
-el.querySelector('.tpk-go').onclick=done;
-el.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.preventDefault(); done(); } });
-const focus=()=>{ if(closed||document.getElementById('opening')||document.getElementById('tuhrLock')) return;
-  const b=opts.querySelector('[aria-checked="true"]'); try{ b.focus({preventScroll:true}); }catch(e){} };
-new MutationObserver((ms,o)=>{ if(closed){ o.disconnect(); return; }
-  if(ms.some(m=>[...m.removedNodes].some(n=>n.id==='opening'||n.id==='tuhrLock'))) setTimeout(focus,60); }).observe(document.body,{childList:true});
-setTimeout(focus,0);
-})();
 
-</script>
 </body></html>
