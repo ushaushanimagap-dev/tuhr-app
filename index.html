@@ -1019,38 +1019,44 @@ if(!LSO) return;
 var GUARD='tuhr-prefs-restore', NOREST='tuhr-prefs-norestore';
 var mirr=function(k){ return typeof k==='string'&&/^hayz-/.test(k)&&!/^hayz-upd-/.test(k)&&k!=='hayz-kd-v1-t'&&k.indexOf(CORR)!==0; };
 var okJ=function(v){ if(typeof v!=='string'||!v) return false; try{ var o=JSON.parse(v); return !!o&&typeof o==='object'&&!Array.isArray(o); }catch(e){ return false; } };
+/* фойдаланувчи маълумоти бор ёзув (бўш/бошланғич профил эмас) — main-script'даги kdEmpty билан бир хил мезон */
+var full=function(v){ if(!okJ(v)) return false; var o=JSON.parse(v); return !!((o.prof&&o.prof.onb)||(o.log&&o.log.length)||(o.births&&o.births.length)||(o.notes&&o.notes.length)); };
 var SS=function(){ try{ return window.sessionStorage; }catch(e){ return null; } };
 var ssGet=function(k){ try{ var s=SS(); return s?s.getItem(k):null; }catch(e){ return null; } };
 var ssSet=function(k,v){ try{ var s=SS(); if(s){ if(v==null) s.removeItem(k); else s.setItem(k,v); } }catch(e){} };
 var SP=Storage.prototype, si=SP.setItem, ri=SP.removeItem, cl=SP.clear;
 var lsKeys=function(){ var a=[]; try{ for(var i=0;i<LSO.length;i++){ var k=LSO.key(i); if(mirr(k)) a.push(k); } }catch(e){} return a; };
-var pKeys=function(){ return Promise.resolve(P.keys()).then(function(r){ return ((r&&r.keys)||[]).filter(mirr); }); };
+var pKeys=function(){ return new Promise(function(res){ res(P.keys()); }).then(function(r){ return ((r&&r.keys)||[]).filter(mirr); }); };
+var pGet=function(k){ return new Promise(function(res){ res(P.get({key:k})); }).then(function(r){ return [k,r&&r.value]; }); };
 var pSet=function(k,v){ return P.set({key:k,value:v}); }, pDel=function(k){ return P.remove({key:k}); };
-var dead=false, chain, pending=true, reloading=false, readyRes, ready=new Promise(function(r){ readyRes=r; });
+var dead=false, failed=false, chain, pending=true, reloading=false, readyRes, ready=new Promise(function(r){ readyRes=r; });
 /* ҳамма Preferences амаллари навбат билан, бирин-кетин бажарилади; ишга тушишдаги текширув — навбатда биринчи */
 function q(fn){ chain=chain.then(function(){ if(!dead) return fn(); }).catch(function(){}); return chain; }
 
 function boot(){
-  var skip=!!ssGet(NOREST); if(skip) ssSet(NOREST,null);            // «PIN-кодни унутдим» дан кейин қайта тикланмайди
+  var skip=!!ssGet(NOREST); if(skip) ssSet(NOREST,null);            // «PIN-кодни унутдим» / «Ҳаммасини ўчириш» дан кейин қайта тикланмайди
   var cur=null; try{ cur=LSO.getItem(MAIN); }catch(e){ return; }
-  var has=okJ(cur);                                                  // ўқилмайдиган (бузилган) асосий ёзув ҳам «йўқ» деб қаралади
-  if(cur&&!has) keepCorrupt(cur);
+  var has=full(cur);                                                 // бузилган ёки бўш (бошланғич) асосий ёзув «йўқ» деб қаралади
+  if(cur&&!okJ(cur)) keepCorrupt(cur);
   if(has) ssSet(GUARD,null);
+  /* localStorage'да маълумот йўқ, телефондаги нусхани эса ўқиб бўлмади: бу сеансда нусхага ҳеч нарса ёзилмайди (бўш профил уни ўчирмасин) */
+  var fail=function(){ if(!has){ dead=true; failed=true; } };
   return pKeys().then(function(pk){
-    if(skip) return Promise.all(pk.filter(function(k){ return LSO.getItem(k)==null; }).map(pDel));
+    if(skip) return Promise.all(pk.filter(function(k){ return LSO.getItem(k)==null; }).map(pDel)       // нусха localStorage билан тенглаштирилади
+      .concat(lsKeys().map(function(k){ var v=LSO.getItem(k); return v==null?null:pSet(k,v); })));
     if(!has&&(pk.indexOf(MAIN)>=0||pk.indexOf(BAK)>=0)){
       if(ssGet(GUARD)){ dead=true; return; }                         // бир марта уринилди — қайта юкламаймиз ва нусхани бузмаймиз
-      return Promise.all(pk.map(function(k){ return Promise.resolve(P.get({key:k})).then(function(r){ return [k,r&&r.value]; }); })).then(function(kv){
+      return Promise.all(pk.map(pGet)).then(function(kv){
         var m={}; kv.forEach(function(x){ if(typeof x[1]==='string') m[x[0]]=x[1]; });
-        var main=okJ(m[MAIN])?m[MAIN]:(okJ(m[BAK])?m[BAK]:null);       // асосий нусха бузилган бўлса — охирги яхши нусха (‑bak)
+        var main=full(m[MAIN])?m[MAIN]:(full(m[BAK])?m[BAK]:null);     // асосий нусха бузилган ёки бўш бўлса — охирги яхши нусха (‑bak)
         if(!main) return;
         Object.keys(m).forEach(function(k){ if(k!==MAIN) try{ si.call(LSO,k,m[k]); }catch(e){} });
         var ok=false; try{ si.call(LSO,MAIN,main); ok=true; }catch(e){}
         if(ok){ dead=true; reloading=true; ssSet(GUARD,'1'); location.reload(); }
-      });
+      }, fail);
     }
     if(!pk.length||(has&&pk.indexOf(MAIN)<0)) return Promise.all(lsKeys().map(function(k){ var v=LSO.getItem(k); return v==null?null:pSet(k,v); }));   // биринчи марта (ёки асосий калит нусхада йўқ бўлса): тўлиқ нусха
-  });
+  }, fail);
 }
 chain=(function(){ try{ return Promise.resolve(boot()); }catch(e){ return Promise.resolve(); } })().catch(function(){});   // localStorage ҳозирги ҳолати дарҳол текширилади
 /* текширув тугагач (қайта юклаш бошланмаган бўлса) «тайёр»; кўприк жавоб бермаса ҳам 5 сониядан кейин */
@@ -1074,6 +1080,8 @@ window.TuhrPrefs={
   ready:ready,
   get pending(){ return pending; },       // ишга тушишдаги тиклаш текшируви ҳали тугамаган
   get reloading(){ return reloading; },   // нусхадан тикланди, саҳифа қайта юкланмоқда — ҳеч нарса ёзилмасин
+  get failed(){ return failed; },         // нусхани ўқиб бўлмади (localStorage бўш эди) — бўш профил ёзилмасин
+  noRestore:function(){ ssSet(NOREST,'1'); },   // атайлаб ўчирилди: кейинги ишга тушишда нусхадан тикланмасин
   /* keep(k) true бўлган калитлардан бошқа барча hayz-* калитларини Preferences'дан ўчиради */
   wipe:function(keep){ ssSet(NOREST,'1');
     q(function(){ return pKeys().then(function(ks){ return Promise.all(ks.filter(function(k){ return !(keep&&keep(k)); }).map(pDel)); }); });
@@ -2665,21 +2673,24 @@ const kdKeepCorrupt=v=>{ if(window.TuhrKeepCorrupt) return TuhrKeepCorrupt(v); t
 let KD_REC='', KD_HOLD=null, KD_NOWRITE=false, KD_WAIT=false;
 function kdLoad(){ let s=null;
   try{ s=localStorage.getItem(KDK); }catch(e){ KD_NOWRITE=true; KD_REC='noread'; return defKD(); }
-  if(s){ try{ return kdParse(s); }catch(e){ if(!kdKeepCorrupt(s)) KD_HOLD=s; KD_REC='corrupt'; } }
-  try{ const b=localStorage.getItem(KDB); if(b){ const o=kdParse(b); KD_REC=(KD_REC||'missing')+'>bak'; return o; } }catch(e){}
-  return defKD(); }
+  let m=null; if(s){ try{ m=kdParse(s); }catch(e){ if(!kdKeepCorrupt(s)) KD_HOLD=s; KD_REC='corrupt'; } }
+  if(m&&!kdEmpty(m)) return m;
+  try{ const b=localStorage.getItem(KDB); if(b){ const o=kdParse(b); if(!m||!kdEmpty(o)){ KD_REC=(KD_REC||(m?'empty':'missing'))+'>bak'; return o; } } }catch(e){}
+  return m||defKD(); }
 let KD=kdLoad(), KD_OK=true;
 try{ localStorage.setItem(KDK+'-t','1'); localStorage.removeItem(KDK+'-t'); }catch(e){ KD_OK=false; }
 function kdSave(force){
   const NP=window.TuhrPrefs;
   if(NP&&NP.reloading) return;                                                   // нусхадан тикланмоқда: устига ёзмаймиз
   if(!force&&NP&&NP.pending&&kdEmpty(KD)){ if(!KD_WAIT){ KD_WAIT=true; NP.ready.then(()=>{ KD_WAIT=false; kdSave(); }); } return; }
+  if(!force&&NP&&NP.failed&&kdEmpty(KD)) return;                                  // нусхани ўқиб бўлмади: бўш профил ёзилмайди
   if(KD_NOWRITE){ KD_OK=false; return; }
   if(KD_HOLD!=null){ if(kdKeepCorrupt(KD_HOLD)) KD_HOLD=null; else { KD_OK=false; return; } }   // бузилган ёзув нусхаси олинмагунча устига ёзилмайди
   try{ const s=JSON.stringify(KD); localStorage.setItem(KDK,s); KD_OK=true;
     try{ if(!kdEmpty(KD)||!localStorage.getItem(KDB)) localStorage.setItem(KDB,s); }catch(e){} }catch(e){ KD_OK=false; }
   if(window.TuhrNative) TuhrNative.onData(); }
 if(/>bak$/.test(KD_REC)){ try{ console.warn('Tuhr: hayz-kd-v1 '+KD_REC); }catch(e){} kdSave(); }   // тикланган нусха асосий калитга қайта ёзилади
+window.TuhrKdFreeze=()=>{ KD_NOWRITE=true; };   // захирадан тиклаш: қайта юклангунча хотирадаги эски маълумот ёзилмасин
 const kid=()=>Math.random().toString(36).slice(2,9);
 const PT=s=>{ const t=Date.parse(s); return isNaN(t)?null:t; };
 function withPr(fn){ const sp=CS.pr, sg=CS.gusl, sa=CS.prAuto, sd=CS.prDef; CS.pr=KD.prof.pr; CS.gusl=KD.prof.gusl||20; CS.prAuto=true; CS.prDef=null; try{ return fn(); } finally{ CS.pr=sp; CS.gusl=sg; CS.prAuto=sa; CS.prDef=sd; } }
@@ -3023,15 +3034,18 @@ function kdBind(D,now){
   const RT=KD_SUB==='sozlama'?$('#p-sozlama'):$('#p-kundalik');
   const on=(id,ev,fn)=>{ const el=$('#'+id); if(el) el.addEventListener(ev,fn); };
   on('kdEditA','click',()=>hqSheet('edit'));
-  on('kdStartB','click',()=>{ const a=$('#kdStart').value; if(!PT(a)) return; { const bad=kdCheck(a,null,null); if(bad){ alert(bad); return; } } KD.log.push({id:kid(),a,b:null,c:$('#kdColor').value}); R(); });
-  on('kdStopB','click',()=>{ const e=KD.log.find(x=>!x.b&&x.c!=='oq'); const b=$('#kdStop').value; if(!e||!PT(b)) return; { const bad=kdCheck(e.a,b,e.id); if(bad){ alert(bad); return; } } e.b=b; R(); });
-  on('kdMadd','click',()=>{ const a=$('#kdMa').value, b=$('#kdMb').value; if(!PT(a)||!PT(b)){ alert('Иккала вақтни тўғри киритинг.'); return; } { const bad=kdCheck(a,b,null); if(bad){ alert(bad); return; } } KD.log.push({id:kid(),a,b,c:$('#kdMc').value}); R(); });
+  on('kdStartB','click',()=>{ const a=$('#kdStart').value; if(!PT(a)) return; { const bad=kdCheck(a,null,null,{c:$('#kdColor').value}); if(bad){ alert(bad); return; } } KD.log.push({id:kid(),a,b:null,c:$('#kdColor').value}); R(); });
+  on('kdStopB','click',()=>{ const e=KD.log.find(x=>!x.b&&x.c!=='oq'); const b=$('#kdStop').value; if(!e||!PT(b)) return; { const bad=kdCheck(e.a,b,e.id,{stop:true}); if(bad){ alert(bad); return; } } e.b=b; R(); });
+  on('kdMadd','click',()=>{ const a=$('#kdMa').value, b=$('#kdMb').value; if(!PT(a)||!PT(b)){ alert('Иккала вақтни тўғри киритинг.'); return; } { const bad=kdCheck(a,b,null,{c:$('#kdMc').value}); if(bad){ alert(bad); return; } } KD.log.push({id:kid(),a,b,c:$('#kdMc').value}); R(); });
   on('kdGusl','click',()=>{ const s=kdState(kdDerive(Date.now()),Date.now()).guslPending; if(s){ KD.gusl[s.a]=Date.now(); R(); } });
   RT.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(!confirm('Бу ёзув ўчирилсинми?')) return; KD.log=KD.log.filter(e=>e.id!==b.dataset.del); R(); });
   RT.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=()=>{ if(!confirm('Ўчирилсинми?')) return; KD.births=KD.births.filter(e=>e.id!==b.dataset.bdel); R(); });
   RT.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{ const e=KD.log.find(x=>x.id===b.dataset.edit); if(!e) return;
     $('#kdEdit').innerHTML=`<div class="gbox"><p class="label">Таҳрирлаш</p><div class="kdrow"><div class="fld"><label for="keA">Бошланди</label><input type="datetime-local" id="keA" value="${e.a}"></div><div class="fld"><label for="keB">Тўхтади</label><input type="datetime-local" id="keB" value="${e.b||''}"><span class="hint">Бўш қолдирилса — давом этмоқда</span></div><div class="fld"><label for="keC">Ранги</label><select id="keC">${COLORS.map(c=>`<option value="${c[0]}" ${c[0]===e.c?'selected':''}>${c[1]}</option>`).join('')}</select></div><button class="btn primary" id="keS">Сақлаш</button></div></div>`;
-    $('#keS').onclick=()=>{ const a=$('#keA').value,bb=$('#keB').value; if(!PT(a)||(bb&&PT(bb)<=PT(a))){ alert('Вақтларни текширинг.'); return; } e.a=a; e.b=bb||null; e.c=$('#keC').value; R(); }; $('#keA').focus(); });
+    $('#keS').onclick=()=>{ const a=$('#keA').value,bb=$('#keB').value,c=$('#keC').value; if(!PT(a)||(bb&&PT(bb)<=PT(a))){ alert('Вақтларни текширинг.'); return; }
+      if(!bb&&c!=='oq'&&KD.log.some(x=>x.id!==e.id&&!x.b&&x.c!=='oq')){ alert('Давом этаётган бошқа қон ёзуви бор. Бу ёзувнинг тўхтаган вақтини киритинг.'); return; }
+      if(a!==e.a||(bb||null)!==(e.b||null)){ const bad=kdCheck(a,bb||null,e.id,{c,stop:a===e.a&&!e.b&&!!bb}); if(bad){ alert(bad); return; } }   // фақат вақт ўзгарганда; ранг ўзгариши ҳар доим сақланади
+      e.a=a; e.b=bb||null; e.c=c; R(); }; $('#keA').focus(); });
   RT.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{ const d=new Date(KD.ui.m); d.setMonth(d.getMonth()+ +b.dataset.cal); KD.ui.m=d.getTime(); R(); });
   RT.querySelectorAll('[data-qz]').forEach(b=>b.onclick=()=>{ const [k,v]=b.dataset.qz.split(':'); KD.qz[k]=Math.max(0,(KD.qz[k]||0)+ +v); R(); });
   RT.querySelectorAll('[data-ign]').forEach(c=>c.onchange=()=>{ if(c.checked) delete KD.qz.ign[c.dataset.ign]; else KD.qz.ign[c.dataset.ign]=1; R(); });
@@ -3294,12 +3308,13 @@ function dialHtml(col,aria){
   return `<svg class="shdial" viewBox="0 0 300 160" role="img" aria-label="${aria}">${s}</svg>`;
 }
 /* ---- қон вақтини текшириш: келажак эмас, тўхташ бошланишдан кейин, бошқа ёзув билан устма-уст эмас ---- */
-function kdCheck(a,b,selfId){ const ta=PT(a), now=Date.now();
+function kdCheck(a,b,selfId,o){ o=o||{}; const ta=PT(a), now=Date.now();   // o.stop — давом этаётган қонни тўхтатиш; o.c — ранг
   if(ta==null) return 'Бошланган сана ва вақтни киритинг.';
   if(ta>now) return 'Бошланган вақт келажакда бўлиши мумкин эмас.';
   let tb=null; if(b!=null){ tb=PT(b); if(tb==null) return 'Тўхтаган сана ва вақтни киритинг.';
     if(tb>now) return 'Тўхтаган вақт келажакда бўлиши мумкин эмас.';
     if(tb<=ta) return 'Тўхтаган вақт бошланган вақтдан кейин бўлиши керак.'; }
+  if(o.stop||o.c==='oq') return '';            // тўхтатишда эски ёзувлар билан устма-уст текширилмайди; «соф оқ» қон ҳисобланмайди
   const end=tb==null?now:tb;
   const hit=KD.log.find(x=>{ if(x.id===selfId||x.c==='oq') return false; const xa=PT(x.a); if(xa==null) return false; const xb=x.b?PT(x.b):now; return xb!=null&&ta<xb&&end>xa; });
   if(hit) return `Бу вақт олдин киритилган ёзув (${fdt(PT(hit.a))} → ${hit.b?fdt(PT(hit.b)):'ҳозиргача'}) билан устма-уст тушади. Вақтни текширинг.`;
@@ -3333,7 +3348,7 @@ function hqSheet(mode){
     const a=mode==='stop'?e.a:val('hqA'), b=mode==='stop'||mode==='add'?val('hqB'):null;
     if(mode!=='stop'&&!a){ err('Бошланган сана ва вақтни киритинг.'); return; }
     if(b===''){ err('Тўхтаган сана ва вақтни киритинг.'); return; }
-    const bad=kdCheck(a,b,mode==='stop'||mode==='edit'?e.id:null); if(bad){ err(bad); return; }
+    const bad=kdCheck(a,b,mode==='stop'||mode==='edit'?e.id:null,{stop:mode==='stop',c:mode==='add'?g('hqC').value:'qizil'}); if(bad){ err(bad); return; }
     if(mode==='start'){ const id=kid(); KD.log.push({id,a,b:null,c:'qizil'}); HQ={msg:`Ёзилди: қон бошланиши — ${fdt(PT(a))}.`,undo:{t:'start',id},t:Date.now()}; }
     else if(mode==='stop'){ e.b=b; HQ={msg:`Ёзилди: қон тўхташи — ${fdt(PT(b))}.`,undo:{t:'stop',id:e.id},t:Date.now()}; }
     else if(mode==='edit'){ const old=e.a; e.a=a; HQ={msg:`Бошланган вақт ўзгартирилди — ${fdt(PT(a))}.`,undo:{t:'edit',id:e.id,a:old},t:Date.now()}; }
@@ -3450,7 +3465,7 @@ window.TuhrRefresh=()=>{ const tab=document.body.dataset.tab, y=scrollY;
 window.TuhrKdSet=()=>{ if(KD.prof.reader) return false; renderKD('sozlama'); return true; };
 window.TuhrIsGuest=()=>!!KD.prof.reader;
 /* «Ҳаммасини ўчириш» — олдинги «Тақвим → Захира»даги тугма билан бир хил амал */
-window.TuhrKdWipe=()=>{ KD=defKD(); try{ localStorage.removeItem(KDB); }catch(e){} kdSave(true); };
+window.TuhrKdWipe=()=>{ KD=defKD(); try{ localStorage.removeItem(KDB); }catch(e){} kdSave(true); if(window.TuhrPrefs&&TuhrPrefs.noRestore) TuhrPrefs.noRestore(); };
 window.TuhrHijS=hijS;
 /* суриб ўтишда қўшни бўлимни олдиндан тайёрлаш (манзил ва кўриниш ўзгармайди) */
 window.TuhrPreRender=tab=>{
@@ -3742,6 +3757,7 @@ function restoreData(txt){
   if(!data) return L('Бу файлда «Tuhr» маълумоти топилмади.','Bu faylda «Tuhr» maʼlumoti topilmadi.');
   if(data['hayz-kd-v1']!=null){ let ok=false; try{ const x=JSON.parse(data['hayz-kd-v1']); ok=!!x&&typeof x==='object'&&!Array.isArray(x); }catch(e){} if(!ok) return L('Захира файли бузилган: тақвим маълумотини ўқиб бўлмади.','Zaxira fayli buzilgan: taqvim maʼlumotini oʻqib boʻlmadi.'); }
   if(!confirm(L('Жорий маълумотлар захирадагиси билан алмаштирилсинми?','Joriy maʼlumotlar zaxiradagisi bilan almashtirilsinmi?'))) return '';
+  if(window.TuhrKdFreeze) TuhrKdFreeze();
   Object.entries(data).forEach(([k,v])=>{ if(/^hayz-/.test(k)&&!SKIP.test(k)&&typeof v==='string') LS.set(k,v); });
   if(typeof data['hayz-kd-v1']==='string') LS.set('hayz-kd-v1-bak',data['hayz-kd-v1']);
   const go=()=>location.reload(); if(window.TuhrPrefs) TuhrPrefs.flush().then(go,go); else go();   // телефондаги нусхага ёзиб бўлингач қайта юкланади
