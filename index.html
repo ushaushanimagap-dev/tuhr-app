@@ -3339,7 +3339,7 @@ function renderHome(){
     hero=`<div class="shstack"><div class="shb2" aria-hidden="true"></div><div class="shb1" aria-hidden="true"></div>
       <div class="shhero">${prayHtml(now,inH)}${dialHtml(col,aria)}<div class="shnum" aria-hidden="true"><b>${big}</b>${suf?`<span>${suf}</span>`:''}</div>${chip}${ph}${note}</div></div>
       <div class="shacts"><button type="button" class="btn${op?'':' primary'}" id="hqStart"${op?' disabled':''}>${SHI.drop}<span>Қон бошланди</span></button><button type="button" class="btn${op?' primary':''}" id="hqStop"${op?'':' disabled'}>${SHI.dropcheck}<span>Қон тўхтади</span></button></div>
-      <div class="hqlinks">${op?`<button type="button" class="link-sec" id="hqEdit">Бошланган: ${fdt(PT(op.a))} · <u>Вақтни ўзгартириш</u></button>`:''}<button type="button" class="link-sec" id="hqAdd">+ Ўтган қонни қўшиш</button></div>
+      <div class="hqlinks">${op?`<button type="button" class="link-sec" id="hqEdit">Бошланган: ${fdt(PT(op.a))} · <u>Ўзгартириш</u></button>`:''}<button type="button" class="link-sec" id="hqAdd">+ Ўтган қонни қўшиш</button></div>
       ${fresh?`<div class="qbar shqbar"><span class="qmsg${HQ.bad?' warn':''}">${HQ.msg}${HQ.undo?'<button class="btn" id="hqUndo">Бекор қилиш</button>':''}</span></div>`:''}`;
   }
 
@@ -5539,8 +5539,8 @@ details.qa summary>span{min-width:0;overflow-wrap:anywhere}
 
 
 /* ---------- қон вақтини танлаш ойнаси ва бош саҳифадаги ҳаволалар ---------- */
-.hqlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin:6px 10px 0}
-.hqlinks .link-sec{margin:0;font-size:14px;text-align:center}
+.hqlinks{display:flex;flex-direction:column;align-items:center;gap:0;margin:6px 10px 0}
+.hqlinks .link-sec{display:block;margin:0;font-size:14px;line-height:1.35;text-align:center;min-height:0;padding:9px 6px}
 .hqlinks .link-sec u{text-decoration-thickness:1.5px;text-underline-offset:3px}
 #tuhrSheet .hqf{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;margin:0 0 12px}
 #tuhrSheet .hqc{margin:0 0 12px}
