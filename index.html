@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Tuhr</title>
 <style id="tuhr-font">
 /* Nunito — SIL Open Font License 1.1 (fontsource 5.3.0); 500/600/800/900, кирилл + ўзбекча ҳарфлар + лотин */
@@ -1025,7 +1025,7 @@ var GUARD='tuhr-prefs-restore', NOREST='tuhr-prefs-norestore';
 var mirr=function(k){ return typeof k==='string'&&/^hayz-/.test(k)&&!/^hayz-upd-/.test(k)&&k!=='hayz-kd-v1-t'&&k.indexOf(CORR)!==0; };
 var okJ=function(v){ if(typeof v!=='string'||!v) return false; try{ var o=JSON.parse(v); return !!o&&typeof o==='object'&&!Array.isArray(o); }catch(e){ return false; } };
 /* фойдаланувчи маълумоти бор ёзув (бўш/бошланғич профил эмас) — main-script'даги kdEmpty билан бир хил мезон */
-var full=function(v){ if(!okJ(v)) return false; var o=JSON.parse(v); return !!((o.prof&&o.prof.onb)||(o.log&&o.log.length)||(o.births&&o.births.length)||(o.notes&&o.notes.length)); };
+var full=function(v){ if(!okJ(v)) return false; var o=JSON.parse(v); var q=o.qz; return !!((o.prof&&o.prof.onb)||(o.log&&o.log.length)||(o.births&&o.births.length)||(o.notes&&o.notes.length)||(q&&(q.mr||q.mn||q.rd||q.nd))); };
 var SS=function(){ try{ return window.sessionStorage; }catch(e){ return null; } };
 var ssGet=function(k){ try{ var s=SS(); return s?s.getItem(k):null; }catch(e){ return null; } };
 var ssSet=function(k,v){ try{ var s=SS(); if(s){ if(v==null) s.removeItem(k); else s.setItem(k,v); } }catch(e){} };
@@ -2674,7 +2674,8 @@ function defKD(){return {v:1,prof:{who:'m',H:0,T:0,N:0,anchor:'',pr:Object.assig
    - localStorage умуман ўқилмаса — бу сеансда асосий ёзувнинг устига ҳеч нарса ёзилмайди;
    - телефонда ишга тушишдаги тиклаш текшируви (TuhrPrefs) тугамагунча бўш профил ёзилмайди. */
 const KDB=KDK+'-bak';
-const kdEmpty=o=>!(o&&o.prof&&o.prof.onb)&&!(o&&o.log&&o.log.length)&&!(o&&o.births&&o.births.length)&&!(o&&o.notes&&o.notes.length);
+const kdQzAny=q=>!!(q&&(q.mr||q.mn||q.rd||q.nd));   // қазо ҳисобидаги қийматлар ҳам фойдаланувчи маълумоти
+const kdEmpty=o=>!(o&&o.prof&&o.prof.onb)&&!(o&&o.log&&o.log.length)&&!(o&&o.births&&o.births.length)&&!(o&&o.notes&&o.notes.length)&&!(o&&kdQzAny(o.qz));
 function kdParse(s){ const o=JSON.parse(s); if(!o||typeof o!=='object'||Array.isArray(o)) throw new Error('KD'); const d=defKD();
   return Object.assign(d,o,{prof:Object.assign(d.prof,o.prof||{}),qz:Object.assign(d.qz,o.qz||{}),mz:Object.assign(d.mz,o.mz||{}),preg:Object.assign(d.preg,o.preg||{}),ui:Object.assign(d.ui,o.ui||{})}); }
 const kdKeepCorrupt=v=>{ if(window.TuhrKeepCorrupt) return TuhrKeepCorrupt(v); try{ localStorage.setItem(KDK+'-corrupt-'+Date.now(),v); return true; }catch(e){ return false; } };
@@ -3331,7 +3332,7 @@ function hqSheet(mode){
   const g=id=>B.querySelector('#'+id), val=p=>{ const d=g(p+'D'), t=g(p+'T'); return d&&t&&d.value&&t.value?d.value+'T'+t.value:''; };
   const err=t=>{ const m=B.querySelector('.hqerr'); m.textContent=t; m.hidden=!t; };
   g('hqCancel').onclick=()=>{ if(window.TuhrSheetClose) TuhrSheetClose(); };
-  let addN=0;   // add: бир очилишда бир нечта ўтган қонни кетма-кет қўшиш
+  let addN=0; const addIds=[];   // add: бир очилишда бир нечта ўтган қонни кетма-кет қўшиш
   g('hqSave').onclick=()=>{
     const a=mode==='stop'?e.a:val('hqA'), b=mode==='stop'||mode==='add'?val('hqB'):null;
     if(mode!=='stop'&&!a){ err('Бошланган сана ва вақтни киритинг.'); return; }
@@ -3340,7 +3341,8 @@ function hqSheet(mode){
     if(mode==='start'){ const id=kid(); KD.log.push({id,a,b:null,c:'qizil'}); HQ={msg:`Ёзилди: қон бошланиши — ${fdt(PT(a))}.`,undo:{t:'start',id},t:Date.now()}; }
     else if(mode==='stop'){ e.b=b; HQ={msg:`Ёзилди: қон тўхташи — ${fdt(PT(b))}.`,undo:{t:'stop',id:e.id},t:Date.now()}; }
     else if(mode==='edit'){ const old=e.a; e.a=a; HQ={msg:`Бошланган вақт ўзгартирилди — ${fdt(PT(a))}.`,undo:{t:'edit',id:e.id,a:old},t:Date.now()}; }
-    else { const id=kid(); KD.log.push({id,a,b,c:g('hqC').value}); HQ={msg:`Қўшилди: ${fdt(PT(a))} → ${fdt(PT(b))}.`,undo:{t:'start',id},t:Date.now()};
+    else { const id=kid(); KD.log.push({id,a,b,c:g('hqC').value}); addIds.push(id);
+      HQ={msg:addIds.length>1?`Қўшилди: ${addIds.length} та ёзув.`:`Қўшилди: ${fdt(PT(a))} → ${fdt(PT(b))}.`,undo:{t:'add',ids:addIds.slice()},t:Date.now()};
       /* ойна ёпилмайди: майдонлар тозаланади, «Яна қўшиш» ёки «Тайёр» */
       kdSave(); addN++; err(''); ['hqAD','hqAT','hqBD','hqBT'].forEach(x=>{ const el=g(x); if(el){ el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); } });
       const ok=B.querySelector('.hqok'); if(ok){ ok.textContent=`Қўшилди (${addN}): ${fdt(PT(a))} → ${fdt(PT(b))}. Яна қўшиш учун кейингисини киритинг.`; ok.hidden=false; }
@@ -3409,6 +3411,7 @@ function renderHome(){
   const hqd=$('#hqAdd'); if(hqd) hqd.onclick=()=>hqSheet('add');
   const hqu=$('#hqUndo'); if(hqu) hqu.onclick=()=>{ const u=HQ.undo;
     if(u&&u.t==='start'){ const i=KD.log.findIndex(x=>x.id===u.id); if(i>=0) KD.log.splice(i,1); }
+    else if(u&&u.t==='add'&&Array.isArray(u.ids)){ KD.log=KD.log.filter(x=>!u.ids.includes(x.id)); }   // бир ойнада қўшилганларнинг ҳаммаси
     else if(u&&u.t==='stop'){ const e=KD.log.find(x=>x.id===u.id); if(e) e.b=null; }
     else if(u&&u.t==='edit'){ const e=KD.log.find(x=>x.id===u.id); if(e&&u.a) e.a=u.a; }
     kdSave(); HQ={msg:'',undo:null,t:0}; renderHome(); };
@@ -3758,9 +3761,11 @@ async function pinOk(pin){ const r=pinRec(); return !!r&&(await hashPin(pin,r.s)
 async function pinSet(pin){ const s=hex(crypto.getRandomValues(new Uint8Array(12))); LS.set(PINK,JSON.stringify({s,h:await hashPin(pin,s)})); }
 
 /* iOS: қулф ёпилгач, саҳифа катталашган бўлса, асл ўлчамига қайтариш */
-function resetZoom(){ try{ const m=document.querySelector('meta[name=viewport]'); if(!m) return; const c='width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover';
+function resetZoom(){ try{ const m=document.querySelector('meta[name=viewport]'); if(!m) return; const c='width=device-width,initial-scale=1,viewport-fit=cover';
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
-  m.setAttribute('content',c.replace('initial-scale=1,','initial-scale=1.0001,')); setTimeout(()=>{ m.setAttribute('content',c); try{ scrollTo(scrollX,scrollY); }catch(_){} },60); }catch(e){} }
+  /* қисқа муддат maximum-scale=1 — iOS катталашувни 1 га қайтаради; кейин одатий ҳолат (катталаштириш яна мумкин) */
+  m.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover'); clearTimeout(resetZoom.t);
+  resetZoom.t=setTimeout(()=>{ m.setAttribute('content',c); },300); }catch(e){} }
 window.TuhrResetZoom=resetZoom;
 const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>';
 /* mode: 'unlock' | 'set' | 'check' ; cb(ok) */
@@ -5150,7 +5155,7 @@ h3{font-weight:800;font-size:19px;line-height:1.25}
 main{padding-block:12px 60px}
 
 /* ---------- юза (карточкалар) ---------- */
-.card,details.mc,dl.lug,.reader,.toc,.acard,.hcard,.gcard,.pgtool,.pg,.pgask,.cpreset,.oqi,.oqs,.srccard,.chatcard,.obbig,.qcard,#tuhrUpd{
+.card,details.mc,dl.lug,.reader,.toc,.acard,.hcard,.gcard,.pgtool,.pg,.pgask,.oqi,.oqs,.srccard,.chatcard,.obbig,.qcard,#tuhrUpd{
   background:var(--s-surface);border:0;outline:0;border-radius:var(--s-r-card);box-shadow:var(--s-clay)}
 .card{padding:18px}
 .toc,dl.lug{overflow:hidden}
@@ -5416,8 +5421,7 @@ header.book .orn,header.book .subttl{display:none}
 
 /* ================= ҲУКМ ҲИСОБИ ================= */
 .cnow{border:0;border-radius:18px;background:var(--s-surface);box-shadow:var(--shadow);font-weight:700}
-.cpreset{padding:14px;min-height:72px}
-.cpreset .hic,.hic{border-radius:16px}
+.hic{border-radius:16px}
 .hic{background:var(--s-primaryTint);color:var(--s-primary)}
 .i1,.i2,.i5{background:var(--s-primaryTint);color:var(--s-primary)}
 .i3,.i6{background:var(--s-accentTint);color:var(--s-onAccentTint)}
