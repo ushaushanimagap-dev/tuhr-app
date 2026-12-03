@@ -265,6 +265,8 @@ details.mc .mbody p{margin:10px 0 0;max-width:70ch}
 .bar-scroll .bar{min-width:320px}
 
 footer{font-family:var(--ui);font-size:12px;color:var(--ink2);text-align:center;padding-block:10px 30px}
+.fdisc{font-family:var(--ui);font-size:12.5px;line-height:1.45;color:var(--ink2);margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--rule);border-radius:4px;opacity:.92}
+#out > .fdisc{margin:-8px 0 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 [hidden]{display:none!important}
 .calc-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
@@ -427,6 +429,9 @@ main#app footer{padding-block:24px 6px}
 .gbox{border:1px solid var(--rule);border-left:3px solid var(--rubric);border-radius:8px;padding:12px 14px;margin:0 0 14px;background:var(--paper2)}
 .gbox ul{margin:0 0 10px;padding-left:18px;font-size:15px;line-height:1.55;display:grid;gap:4px}
 .kdrow{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.qzman .qzf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 10px}
+.qzman .qzf input{width:100%;min-width:0}
+.kdmok{margin:8px 0 10px;padding:8px 10px;border-radius:8px;background:var(--paper2);color:var(--ink);font-weight:700}
 .kdrow .fld{flex:1 1 180px;min-width:0}
 .kdrow select,.kdrow input,#p-kundalik .form input[type=number],#p-kundalik .form input[type=time]{font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--paper2);color:var(--ink);width:100%;min-width:0}
 .calnav{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
@@ -1020,7 +1025,7 @@ var GUARD='tuhr-prefs-restore', NOREST='tuhr-prefs-norestore';
 var mirr=function(k){ return typeof k==='string'&&/^hayz-/.test(k)&&!/^hayz-upd-/.test(k)&&k!=='hayz-kd-v1-t'&&k.indexOf(CORR)!==0; };
 var okJ=function(v){ if(typeof v!=='string'||!v) return false; try{ var o=JSON.parse(v); return !!o&&typeof o==='object'&&!Array.isArray(o); }catch(e){ return false; } };
 /* фойдаланувчи маълумоти бор ёзув (бўш/бошланғич профил эмас) — main-script'даги kdEmpty билан бир хил мезон */
-var full=function(v){ if(!okJ(v)) return false; var o=JSON.parse(v); return !!((o.prof&&o.prof.onb)||(o.log&&o.log.length)||(o.births&&o.births.length)||(o.notes&&o.notes.length)); };
+var full=function(v){ if(!okJ(v)) return false; var o=JSON.parse(v); var q=o.qz; return !!((o.prof&&o.prof.onb)||(o.log&&o.log.length)||(o.births&&o.births.length)||(o.notes&&o.notes.length)||(q&&(q.mr||q.mn||q.rd||q.nd))); };
 var SS=function(){ try{ return window.sessionStorage; }catch(e){ return null; } };
 var ssGet=function(k){ try{ var s=SS(); return s?s.getItem(k):null; }catch(e){ return null; } };
 var ssSet=function(k,v){ try{ var s=SS(); if(s){ if(v==null) s.removeItem(k); else s.setItem(k,v); } }catch(e){} };
@@ -1178,7 +1183,7 @@ addEventListener('keydown',e=>{ if(!done&&document.getElementById('opening')&&(e
         <div class="optseg thm" role="group" aria-label="Режим"><button data-t="light">Кундузги</button><button data-t="dark">Тунги</button><button data-t="auto">Қурилма бўйича</button></div></div>
     </div>
   </section>
-<footer>Ибн Обидин рисоласи матни асосида тайёрланган ўқув саҳифаси · Ҳанафий мазҳаби</footer>
+<footer aria-hidden="true"></footer>
 </main>
 </div>
 <nav id="bnav" aria-label="Асосий меню"><button data-b="bosh" data-go="#bosh"><span class="bi">__IC_bosh__</span>Бош саҳифа</button><button data-b="kundalik" data-go="#kundalik"><span class="bi">__IC_kundalik__</span>Тақвимим</button><button data-b="talim" data-go="#talim"><span class="bi">__IC_talim__</span>Таълим</button><button data-b="savol" data-go="#savol"><span class="bi">__IC_savol__</span>Савол</button><button data-b="sozlama" data-go="#sozlama"><span class="bi">__IC_sozlama__</span>Созламалар</button></nav>
@@ -1397,7 +1402,7 @@ const MISOL = [
   {t:'Нифос 5', d:'1 қон · 34 поклик · 1 қон · 15 поклик · 1 қон', seen:[['q',1],['p',34],['q',1],['p',15],['q',1]], res:[['n',36],['p',15],['h',1,'ҳайз']],
    x:'Иккинчи қон 40 кундан ташқарига чиқмагани учун нифос одати 36 кунга ўзгаради. 15 кунлик том покликдан кейин келган қон эса ҳайз ҳисобланади (рисолада шундай).'}
  ]},
- {g:'nifos', sub:'Мубтадиа (илк нифос)', sec:'fasl2', items:[
+ {g:'nifos', sub:'Илк бор кўрган аёл (илк нифос)', sec:'fasl2', items:[
   {t:'Илк нифос 1', d:'1 он қон · 40-кун охиригача поклик · 1 он қон', seen:[['q',0.4,'он'],['p',39.2],['q',0.4,'он']], res:[['n',40]],
    x:'Туғганда 1 он қон кўриб, 40-куннинг охирида яна қон кўрса, аёл 40 кун тўлиқ нифос кўрган деб ҳисобланади.'},
   {t:'Илк нифос 2', d:'30 қон · 15 кунга етмаган поклик · қон', seen:[['q',30],['p',14],['q',3,'…']], res:[['n',40],['i',7]],
@@ -1420,7 +1425,7 @@ const MISOL = [
  {g:'hayz', sub:'Умумий қоида', sec:'qoidalar', items:[
   {t:'72 соат', d:'Якшанба қуёш чиқишидан чоршанба қуёш чиқишигача', seen:[['q',3]], res:[['h',3]],
    x:'Қон якшанба куни қуёш чиқаётганда бошланиб, чоршанба куни қуёш чиқишигача (тинмай ёки орада узилиб) давом этса, барчаси ҳайз. Агар чоршанба куни қуёш чиқишидан бир муддат олдин тўхтаса ва 15 кунгача қайтмаса, 72 соатга етмагани учун ҳайз ҳисобланмайди.'},
-  {t:'Мубтадиа: 1 он · 14 поклик · 1 он', sec:'fasl2', d:'1 он қон · 14 поклик · 1 он қон', seen:[['q',0.4,'он'],['p',14],['q',0.4,'он']], res:[['h',10],['p',4.4],['i',0.4]],
+  {t:'Илк бор кўрган: 1 он · 14 поклик · 1 он', sec:'fasl2', d:'1 он қон · 14 поклик · 1 он қон', seen:[['q',0.4,'он'],['p',14],['q',0.4,'он']], res:[['h',10],['p',4.4],['i',0.4]],
    x:'Ноқис поклик икки четдаги қонни алоҳида ҳайз қила олмайди. Одати бўлмагани учун ҳайзи поклик билан тугаб, аввалги 10 куни ҳайз деб олинади (Абу Ҳанифанинг сўнгги гапи). Сўнг ғусл қилади, рамазон бўлса рўзаларини қазо қилади.'}
  ]},
  {g:'hayz', sub:'Одатли аёл (5 кун ҳайз, 55 кун поклик)', sec:'fasl2', items:[
@@ -1451,7 +1456,7 @@ const MISOL = [
  ]},
  {g:'hayz', sub:'Изоҳлардаги мисоллар', sec:'qoidalar', items:[
   {t:'Саҳиҳ қон шарти', sec:'atamalar', d:'1 қон · 10 поклик · 1 қон', seen:[['q',1],['p',10],['q',1]], res:[['h',10],['p',1],['i',1]],
-   x:'Қон фақат бир тарафда бўлиб қолади ва 3 кундан кам бўлгани учун саҳиҳ қон ҳисобланмайди. Мубтадиа бўлса, «1 он · 14 поклик · 1 он» мисолидаги каби ноқис поклик кетма-кет қон ҳукмида бўлиб, аввалги 10 кун ҳайз деб олинади.'},
+   x:'Қон фақат бир тарафда бўлиб қолади ва 3 кундан кам бўлгани учун саҳиҳ қон ҳисобланмайди. Илк бор кўрган аёл бўлса, «1 он · 14 поклик · 1 он» мисолидаги каби ноқис поклик кетма-кет қон ҳукмида бўлиб, аввалги 10 кун ҳайз деб олинади.'},
   {t:'Одат бир марта билан ўзгаради', d:'одат 5 · бу сафар 6 · кейин 7', seen:[['q',6]], res:[['h',6]],
    x:'5 кунлик одати бор аёл кейинги сафар 6 кун ҳайз кўрса, одати 6 кун ҳисобланади; ундан кейинги ойда 7 кун кўрса, одати 7 кунга айланади.'},
   {t:'Ойдан 7 кун олдин бошланган қон', d:'одат 1–5 · 11 кун қон', seen:[['q',11]], res:[['i',7],['h',4]],
@@ -1470,7 +1475,7 @@ const MISOL = [
    x:'«Татархония»дан: биринчи кун қон кўрса намозни тўхтатади, иккинчи куни покланса таҳорат қилиб намоз ўқийди, учинчи кун қон қайтса яна тўхтатади, тўртинчи кун покланса ғусл қилиб намозини давом эттиради — то ўн кунгача шу зайлда.'}
  ]},
  {g:'hayz', sub:'Давомли қон', sec:'fasl4', items:[
-  {t:'5 қон · 40 поклик · бардавом', d:'мубтадиа одатли бўлди', seen:[['q',5],['p',40],['q',50,'∞']], res:[['h',5],['p',40],['h',5],['p',40],['h',5]],
+  {t:'5 қон · 40 поклик · бардавом', d:'илк бор кўрган аёл одатли бўлди', seen:[['q',5],['p',40],['q',50,'∞']], res:[['h',5],['p',40],['h',5],['p',40],['h',5]],
    x:'Балоғатга етган қиз 5 кун қон, 40 кун поклик кўриб, сўнг бардавом қон кўрса, одатли аёл деб ҳукм қилинади: бардавом қоннинг бошидаги 5 куни ҳайз, сўнг 40 куни поклик.'},
   {t:'11 қон · 14 поклик · бардавом', d:'фосид қон, ноқис поклик', seen:[['q',11],['p',14],['q',35,'∞']], res:[['h',10],['p',20],['h',10],['p',20]],
    x:'Ноқис поклик мутаволий қондек бўлиб, 14 кунлик поклик йўқдек саналади. Илк қон кунидан бошлаб 10 кун ҳайз, 20 кун поклик; тинимсиз қон 26-кундан бошланса-да, 30-кунгача покликнинг ичида қолади.'},
@@ -1518,7 +1523,7 @@ function compute(inp){
     if(inp.preg){ steps.push({k:'i',t:'Ҳомиладорликда келган қон — истеҳоза (учинчи тур).'}); return; }
     let gap=15*DAY, why='15 кунлик том поклик';
     if(st.forcedP){gap=st.forcedP; why=`${fd(gap)} кунлик поклик`; }
-    else if(st.H==null&&st.lastFosid&&long){gap=20*DAY; why='мубтадиа учун 20 кунлик поклик';}
+    else if(st.H==null&&st.lastFosid&&long){gap=20*DAY; why='илк бор кўрган аёл учун 20 кунлик поклик';}
     st.forcedP=null;
     const earliest=st.lastEnd==null?-Infinity:st.lastEnd+gap;
     if(blk.b<=earliest+EPS){ steps.push({k:'i',a:blk.a,b:blk.b,t:`Бу қон истеҳоза: олдинги ${st.lastWas||'ҳайз'}дан кейин ${why} тўлмасдан келди.`}); return; }
@@ -1573,7 +1578,7 @@ function compute(inp){
         note=`Илк ${fd(run)} кунлик қон саҳиҳ бўлгани учун одат бўлади, 15 кунга етмаган фосид поклик эса одат бўлмайди: ${fd(run)} кун ҳайз, ойнинг қолгани (${fd(P)} кун) поклик.`;
         st.H=Hc; st.T=st.T||P;
       } else { Hc=10*DAY; P=st.T||20*DAY; hs=es; he=es+Hc;
-        note=`Мубтадиа учун қон 10 кундан ошди: илк 10 кун ҳайз, қолгани истеҳоза. Қон давом этса, 10 кун ҳайз, ${fd(P)} кун поклик деб ҳисобланади.`;
+        note=`Илк бор кўрган аёл учун қон 10 кундан ошди: илк 10 кун ҳайз, қолгани истеҳоза. Қон давом этса, 10 кун ҳайз, ${fd(P)} кун поклик деб ҳисобланади.`;
       }
     }
     hk.push({k:'h',a:hs,b:Math.min(he,blk.b),prov:ong?1:0}); let lastHs=hs, lastHe=Math.min(he,blk.b);
@@ -1603,7 +1608,7 @@ function compute(inp){
     } else {
       const n=inp.who==='o'&&inp.N?Math.min(inp.N,40*DAY):40*DAY;
       hk.push({k:'n',a:B,b:B+n,prov:ong?1:0});
-      steps.push({k:'n',a:B,b:B+n,t:inp.who==='o'&&inp.N?`Қон 40 кундан ошди (орадаги 15 кунга етмаган покликлар билан бирга): олдинги нифос одатига қайтарилади — ${fd(n)} кун нифос, қолгани истеҳоза.`:`Мубтадиа учун қон 40 кундан ошди: 40 кун нифос, қолгани истеҳоза.`});
+      steps.push({k:'n',a:B,b:B+n,t:inp.who==='o'&&inp.N?`Қон 40 кундан ошди (орадаги 15 кунга етмаган покликлар билан бирга): олдинги нифос одатига қайтарилади — ${fd(n)} кун нифос, қолгани истеҳоза.`:`Илк бор кўрган аёл учун қон 40 кундан ошди: 40 кун нифос, қолгани истеҳоза.`});
       newN=inp.who==='o'&&inp.N?n:null;
       st.lastEnd=B+n; st.lastFosid=true; st.lastWas='нифос';
       const remParts=used.filter(iv=>iv[1]>B+n+EPS).map(iv=>iv[0]>=B+n?iv:[B+n,iv[1]]);
@@ -1745,7 +1750,7 @@ window.TuhrNavBar=function(){
     row.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===c));
   }
 };
-const SEG={kundalik:[['kundalik','Умумий'],['kundalik/taqvim','Ойлик'],['kundalik/qazo','Қазо ва тарих',['kundalik/tarix']],['kundalik/qayd','Қайдлар'],['kundalik/nifos','Нифос']],
+const SEG={kundalik:[['kundalik','Умумий'],['kundalik/taqvim','Ойлик'],['kundalik/qazo','Қазо ва тарих',['kundalik/tarix']],['kundalik/qayd','Қайдлар']],
            calc:[['calc','Ҳайз ва нифос'],['vosita','Махсус ҳолатлар']],
            talim:[['talim','Боблар'],['lugat','Луғат'],['misol','Мисоллар'],['fatvo','Фатво'],['savol','Савол-жавоб']]};
 window.TuhrNav=function(tab,h){
@@ -2239,7 +2244,7 @@ const fdt=t=>{const d=new Date(t);return `${d.getDate()} ${MON[d.getMonth()]} ${
 const fdtS=HZ.fdtS;
 const toLocal=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;};
 const PRESET_P={
- 'Одатли аёл (нифос одати 20 кун)':{mode:'n',who:'o',N:20},'Мубтадиа (илк нифос)':{mode:'n',who:'m'},'Нифос тугаши ва давомли қон':{mode:'n',who:'m'},
+ 'Одатли аёл (нифос одати 20 кун)':{mode:'n',who:'o',N:20},'Илк бор кўрган аёл (илк нифос)':{mode:'n',who:'m'},'Нифос тугаши ва давомли қон':{mode:'n',who:'m'},
  'Одатли аёл (5 кун ҳайз, 55 кун поклик)':{mode:'h',who:'o',H:5,T:55,anchor:0},'Давомли қон':{mode:'h',who:'m'},'Умумий қоида':{mode:'h',who:'m'}};
 const PRESET_X={'Одатдан олдин тўхтаган нифос':{mode:'n',who:'o',N:40},
  'Одат замонида нисоб йўқ':{mode:'h',who:'o',H:5,T:25,anchor:-30},'Одат замонида нисоб бор':{mode:'h',who:'o',H:5,T:25,anchor:-30},
@@ -2266,7 +2271,7 @@ function renderCalcForm(){
    <form class="card form cform" id="cf" onsubmit="return false">
     <span class="sample cfsmp" id="plabel"></span>
     <div class="fld"><span class="lbl ln">Қон тури</span><div class="seg v2"><input type="radio" name="kind" id="k-h" value="h"><label for="k-h">${IC.dropf}<span>Ҳайз даври</span></label><input type="radio" name="kind" id="k-n" value="n"><label for="k-n">${IC.drop}<span>Туғруқдан кейин</span></label></div></div>
-    <div class="fld"><span class="lbl ln">Аёл тури</span><div class="seg v2"><input type="radio" name="who" id="w-m" value="m"><label for="w-m">${IC.user}<span>Мубтадиа<small>илк бор</small></span></label><input type="radio" name="who" id="w-o" value="o"><label for="w-o">${IC.userf}<span>Мўътада<small>одати бор</small></span></label></div></div>
+    <div class="fld"><span class="lbl ln">Аёл тури</span><div class="seg v2"><input type="radio" name="who" id="w-m" value="m"><label for="w-m">${IC.user}<span>Илк бор кўрган<small>ҳали одати йўқ</small></span></label><input type="radio" name="who" id="w-o" value="o"><label for="w-o">${IC.userf}<span>Одати бор<small>кунлари маълум</small></span></label></div></div>
     <fieldset class="odat v2 mo"><legend class="sr">Одат</legend>
       <div class="odh"><span class="oic">${IC.calg}</span><span><b>Одат</b><span>Одат кунларингизни киритинг</span></span></div>
       <div class="two"><div class="fld nf"><label for="oN">Нифос одати, кун</label><input type="number" id="oN" min="1" max="40" step="0.5" inputmode="decimal"></div>
@@ -2412,9 +2417,12 @@ function ibodat(seg,ctx){
   return out;
 }
 
+/* натижалар ёнидаги огоҳлантириш (Ҳукм ҳисоби ва «Манба ҳақида») */
+const TUHR_DISC='Иловадаги натижалар маълумот учун берилади ва фатво ҳисобланмайди. Мураккаб ҳолатларда илмли кишилар ёки Фатво марказига мурожаат қилинг.';
+const discHtml=()=>`<p class="fdisc">${TUHR_DISC}</p>`; window.TuhrDisc=discHtml;
 function calc(){
   const O=$('#out'); const now=Date.now();
-  const disc=`<p class="hint">Ҳисоб рисоладаги умумий қоидалар асосида кўрсатилади; қоннинг ранги, ёш ва аввалги ойлар тарихи каби тафсилотлар тўлиқ ҳисобга олинмайди.</p>`;
+  const disc=`<p class="hint">Ҳисоб рисоладаги умумий қоидалар асосида кўрсатилади; қоннинг ранги, ёш ва аввалги ойлар тарихи каби тафсилотлар тўлиқ ҳисобга олинмайди.</p>${discHtml()}`;
   const err=m=>{O.innerHTML=`<div class="card"><p class="label">Текширинг</p><p>${m}</p>${disc}</div>`;};
   const n=CS.rows.length, blood=[];
   for(let i=0;i<n;i++){ const a=Date.parse(CS.rows[i].a); const b=CS.ongoing&&i===n-1?now:Date.parse(CS.rows[i].b);
@@ -2422,8 +2430,8 @@ function calc(){
     if(b<=a) return err(`${i+1}-оралиқда «тўхтади» вақти «бошланди»дан кейин бўлиши керак${CS.ongoing&&i===n-1?' (бошланиш вақти ҳозирдан кейин бўлиб қолган)':''}.`);
     if(i&&a<blood[i-1][1]) return err(`${i}- ва ${i+1}-оралиқлар устма-уст тушди ёки тартиби бузилган.`);
     blood.push([a,b]); }
-  if(CS.who==='o'&&CS.mode==='h'&&!CS.H) return err('Мўътада учун ҳайз одатини (кун) киритинг.');
-  if(CS.who==='o'&&CS.mode==='n'&&!CS.N) return err('Мўътада учун нифос одатини (кун) киритинг.');
+  if(CS.who==='o'&&CS.mode==='h'&&!CS.H) return err('Одати бор аёл учун ҳайз одатини (кун) киритинг.');
+  if(CS.who==='o'&&CS.mode==='n'&&!CS.N) return err('Одати бор аёл учун нифос одатини (кун) киритинг.');
   const anchor=Date.parse(CS.prev);
   const r=HZ.compute({mode:CS.mode,who:CS.who,H:CS.H*DAY,T:CS.T*DAY,N:CS.N*DAY,anchor,preg:CS.preg&&CS.mode==='h',blood,ongoing:CS.ongoing});
   const end=blood[n-1][1];
@@ -2469,7 +2477,7 @@ function calc(){
   const istNote=ist.length?`<p class="hint" style="margin-top:10px">Истеҳоза кунларида намоз ва рўза тарк қилинмайди: ҳар бир намоз вақтига таҳорат олинади, яқинлик ҳам жоиз.</p>`:'';
   const provNote=CS.ongoing?`<li class="warn">Охирги қон давом этмоқда — натижа ҳозирги ҳолатга кўра дастлабки (штрихланган). ${!r.hk.some(s=>s.prov)?'':'Қон тўхтагач «Тўхтади» вақтини киритинг.'}</li>`:'';
 
-  try{ window.LAST_CALC=[`Қон тури: ${CS.mode==='n'?'туғруқдан кейин':'ҳайз даври'}; аёл: ${CS.who==='o'?'мўътада':'мубтадиа'}${CS.who==='o'?`; одат: ${CS.mode==='n'?'нифос '+CS.N+' кун, ':''}ҳайз ${CS.H||'—'} кун, поклик ${CS.T||'—'} кун${CS.prev?', олдинги ҳайз боши '+fdt(Date.parse(CS.prev)):''}`:''}${CS.preg?'; ҳомиладор':''}`,
+  try{ window.LAST_CALC=[`Қон тури: ${CS.mode==='n'?'туғруқдан кейин':'ҳайз даври'}; аёл: ${CS.who==='o'?'одати бор (мўътада)':'илк бор кўрган (мубтадиа)'}${CS.who==='o'?`; одат: ${CS.mode==='n'?'нифос '+CS.N+' кун, ':''}ҳайз ${CS.H||'—'} кун, поклик ${CS.T||'—'} кун${CS.prev?', олдинги ҳайз боши '+fdt(Date.parse(CS.prev)):''}`:''}${CS.preg?'; ҳомиладор':''}`,
     'Қон оралиқлари: '+blood.map((b,i)=>`${i+1}) ${fdt(b[0])} → ${CS.ongoing&&i===n-1?'ҳозиргача':fdt(b[1])}`).join('; '),
     'Натижа: '+tl.map(s=>`${KN[s.k]} ${fdt(s.a)} → ${fdt(s.b)}`).join('; '),
     'Ҳисоб қадамлари: '+r.steps.map((s,i)=>`${i+1}) ${s.t}`).join(' ')].join('\n'); }catch(e){}
@@ -2659,14 +2667,15 @@ const QMT={yaxshi:'Яхши',orta:'Ўртача',ogir:'Оғир'}, QMC={yaxshi:'
 const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const BKIND={tola:'Туғруқ (бола туғилди)',saqt_z:'Ҳомила тушди — аъзолари зоҳир бўлган',saqt_y:'Ҳомила тушди — аъзолари зоҳир бўлмаган',saqt_n:'Ҳомила тушди — ҳолати номаълум'};
 const SIX=180*DAY-6e4;
-function defKD(){return {v:1,prof:{who:'m',H:0,T:0,N:0,anchor:'',pr:Object.assign({},CS.pr),gusl:20,hoff:-1},log:[],births:[],preg:{on:false,from:'',basis:'lmp'},qz:{rd:0,nd:0,ign:{}},gusl:{},mz:{kind:'istihoza',q1:'',q2:'',q3:''},notes:[],ui:{m:null}};}
+function defKD(){return {v:1,prof:{who:'m',H:0,T:0,N:0,anchor:'',pr:Object.assign({},CS.pr),gusl:20,hoff:-1},log:[],births:[],preg:{on:false,from:'',basis:'lmp'},qz:{rd:0,nd:0,ign:{},mr:0,mn:0},gusl:{},mz:{kind:'istihoza',q1:'',q2:'',q3:''},notes:[],ui:{m:null}};}
 /* Сақлаш хавфсизлиги:
    - hayz-kd-v1-bak — охирги яхши нусха: ҳар муваффақиятли сақлашда ёзилади (бўш профил аввалги тўлиқ нусханинг устига ёзилмайди);
    - асосий ёзув ўқилмаса (JSON бузилган) — нусхаси hayz-kd-v1-corrupt-<вақт> га олинади ва -bak дан тикланади;
    - localStorage умуман ўқилмаса — бу сеансда асосий ёзувнинг устига ҳеч нарса ёзилмайди;
    - телефонда ишга тушишдаги тиклаш текшируви (TuhrPrefs) тугамагунча бўш профил ёзилмайди. */
 const KDB=KDK+'-bak';
-const kdEmpty=o=>!(o&&o.prof&&o.prof.onb)&&!(o&&o.log&&o.log.length)&&!(o&&o.births&&o.births.length)&&!(o&&o.notes&&o.notes.length);
+const kdQzAny=q=>!!(q&&(q.mr||q.mn||q.rd||q.nd));   // қазо ҳисобидаги қийматлар ҳам фойдаланувчи маълумоти
+const kdEmpty=o=>!(o&&o.prof&&o.prof.onb)&&!(o&&o.log&&o.log.length)&&!(o&&o.births&&o.births.length)&&!(o&&o.notes&&o.notes.length)&&!(o&&kdQzAny(o.qz));
 function kdParse(s){ const o=JSON.parse(s); if(!o||typeof o!=='object'||Array.isArray(o)) throw new Error('KD'); const d=defKD();
   return Object.assign(d,o,{prof:Object.assign(d.prof,o.prof||{}),qz:Object.assign(d.qz,o.qz||{}),mz:Object.assign(d.mz,o.mz||{}),preg:Object.assign(d.preg,o.preg||{}),ui:Object.assign(d.ui,o.ui||{})}); }
 const kdKeepCorrupt=v=>{ if(window.TuhrKeepCorrupt) return TuhrKeepCorrupt(v); try{ localStorage.setItem(KDK+'-corrupt-'+Date.now(),v); return true; }catch(e){ return false; } };
@@ -2896,6 +2905,8 @@ function mazurLive(now){ const {cur,nx}=prayerNow(now);
   return `<ul class="checks">${cur?`<li>Ҳозир <b>${cur.n}</b> вақти (${fdtS(cur.a)} – ${fdtS(cur.b)}). Шу вақтда олинган таҳорат билан бу вақт ичида хоҳлаган фарз, қазо ва нафлни ўқийсиз; таҳорат <b>${fdtS(cur.b)}</b> да, вақт чиқиши билан бузилади.</li>`:`<li>Ҳозир фарз вақти эмас${nx?`; кейинги таҳоратни <b>${nx.n}</b> вақти киргач (${fdtS(nx.a)}) олинг — вақтдан олдин олинган таҳорат вақт кириши билан кифоя қилмайди`:''}.</li>`}
   <li class="warn">Узрдан бошқа ҳадас (сийдик, ел ва ҳ.к.) бўлса, таҳорат дарҳол бузилади.</li><li>Кийимга дирҳамдан ортиқ тегса ва ювиш фойда берса, ювади; намоздан олдин яна нажас бўладиган бўлса, ювмаслиги жоиз.</li></ul>`; }
 let KD_SUB='';
+let KD_QZOPEN=false;            // «Олдинги қазоларни киритиш» сақлангач очиқ қолсин
+const KD_MADD={n:0,msg:'',open:false};   // «Ўтган қонларни қўшиш»: бир нечтасини кетма-кет қўшиш
 function renderKD(sub){ if(arguments.length) KD_SUB=sub||'';
   const now=Date.now(); const D=kdDerive(now); const S=kdState(D,now); const P=KD.prof; window.KD_LAST={D,S};
   const ongoingE=KD.log.find(e=>!e.b&&e.c!=='oq');
@@ -2915,7 +2926,10 @@ function renderKD(sub){ if(arguments.length) KD_SUB=sub||'';
     return `<div class="gbox"><p class="label">Ғусл ва намоз</p><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn primary" id="kdGusl">Ғусл қилдим</button></div>`; })():'';
   const Q=kdQazo(D,now);
   const nmTot=Q.nm.filter(x=>!KD.qz.ign[x.key]).reduce((s,x)=>s+x.n,0);
-  const rdLeft=Math.max(0,Q.rd.length-KD.qz.rd), nmLeft=Math.max(0,nmTot-KD.qz.nd);
+  /* qz.mr / qz.mn — тақвимдан ташқари, қўлда киритилган қазо қарзи (рўза / намоз); эски захираларда йўқ бўлса 0 */
+  const qMr=Math.max(0,Math.floor(+KD.qz.mr||0)), qMn=Math.max(0,Math.floor(+KD.qz.mn||0));
+  const rdAll=Q.rd.length+qMr, nmAll=nmTot+qMn;
+  const rdLeft=Math.max(0,rdAll-KD.qz.rd), nmLeft=Math.max(0,nmAll-KD.qz.nd);
   if(!KD.ui.m) KD.ui.m=new Date(now).setDate(1);
   const lastBirth=D.groups[D.groups.length-1];
   let saqt='';
@@ -2925,7 +2939,7 @@ function renderKD(sub){ if(arguments.length) KD_SUB=sub||'';
   const K={};
   K.head=`<p class="eyebrow">Шахсий ҳисоб</p><h2>Тақвимим</h2>
   
-  ${mazNote()}${P.hol==='mz'?`<p class="kdnote">Сиз «Одатларим бузилган» (музилла) ҳолатини танлагансиз. Тақвимдаги ҳисоб ёзувларингиздан одатингиз аниқлангунча умумий қоида бўйича кўрсатилади; музиллага тегишли намоз, рўза, идда ва каффорат ҳукмлари рисоланинг бешинчи фаслида. <button type="button" class="link-sec" data-go="#risola/fasl5" style="margin:0">Бешинчи фасл →</button></p>`:''}${(+P.yosh&&+P.yosh<9)?'<p class="kdnote">Ёшингиз 9 дан кичик: рисолага кўра бу ёшда кўрилган қон ҳайз эмас, истеҳоза ҳисобланади.</p>':''}${(+P.yosh>=55)?'<p class="kdnote">55 ёшдан кейин фақат қора ёки қизил қон ҳайз бўлиши мумкин (1-фасл).</p>':''}
+  ${mazNote()}${P.hol==='mz'?`<p class="kdnote">Сиз «Одатимни унутганман» (музилла) ҳолатини танлагансиз. Тақвимдаги ҳисоб ёзувларингиздан одатингиз аниқлангунча умумий қоида бўйича кўрсатилади; музиллага тегишли намоз, рўза, идда ва каффорат ҳукмлари рисоланинг бешинчи фаслида. <button type="button" class="link-sec" data-go="#risola/fasl5" style="margin:0">Бешинчи фасл →</button></p>`:''}${(+P.yosh&&+P.yosh<9)?'<p class="kdnote">Ёшингиз 9 дан кичик: рисолага кўра бу ёшда кўрилган қон ҳайз эмас, истеҳоза ҳисобланади.</p>':''}${(+P.yosh>=55)?'<p class="kdnote">55 ёшдан кейин фақат қора ёки қизил қон ҳайз бўлиши мумкин (1-фасл).</p>':''}
   ${KD_OK?`<p class="kdnote sm">${SHI.lock}Маълумотлар фақат шу қурилмада сақланади. Вақти-вақти билан «Захира нусха» олинг.</p>`:`<p class="kdnote bad">Бу браузерда маълумот сақлаб бўлмаяпти: саҳифа ёпилса, киритганларингиз ўчади. Захира нусха олиб қўйинг.</p>`}
 `;
   K.today=`  <div class="card today"><div class="tdhead"><div><p class="label">Бугун · ${fdt(now).split(',')[0]}${h?` · ${hijS(now)}`:''}</p><div class="verdict"><span class="pill ${st[1]}">${st[0]}</span>${S.prov?'<span class="pill ghost">дастлабки</span>':''}${S.guslPending?'<span class="pill ghost">ғусл кутилмоқда</span>':''}</div></div></div>
@@ -2941,18 +2955,24 @@ function renderKD(sub){ if(arguments.length) KD_SUB=sub||'';
       <div class="fld"><label for="kdColor">Ранги</label><select id="kdColor">${COLORS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>
       <button class="btn primary" id="kdStartB">Қон бошланди</button></div>
       <p class="hint">Соф оқдан бошқа ҳар қандай ранг — қизил, қора, сариқ, яшил, лойқа — ойиса ёшига етмаган аёлда қон ҳукмида (1-фасл). «Соф оқ» белгиланса, қон ҳисобланмайди.</p>`}
-    <details class="prd"><summary>Ўтган қонни қўлда қўшиш</summary><div class="kdrow"><div class="fld"><label for="kdMa">Бошланди</label><input type="datetime-local" id="kdMa"></div><div class="fld"><label for="kdMb">Тўхтади</label><input type="datetime-local" id="kdMb"></div>
+    <details class="prd" id="kdMan"${KD_MADD.open?' open':''}><summary>Ўтган қонларни қўшиш</summary>${KD_MADD.open&&KD_MADD.msg?`<p class="hint kdmok" role="status">${KD_MADD.msg}</p>`:''}<div class="kdrow"><div class="fld"><label for="kdMa">Бошланди</label><input type="datetime-local" id="kdMa"></div><div class="fld"><label for="kdMb">Тўхтади</label><input type="datetime-local" id="kdMb"></div>
       <div class="fld"><label for="kdMc">Ранги</label><select id="kdMc">${COLORS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div><button class="btn" id="kdMadd">Қўшиш</button></div></details>
   </div>
 `;
   K.taqvim=`  <div class="card"><p class="label">Тақвим</p>${kdCalS(D,now,KD.ui.m)}</div>
 `;
   K.qazo=`  <div class="card"><p class="label">Қазо ҳисоби</p>
-    <div class="qzgrid"><div class="qz"><span class="big">${rdLeft}</span><span>рўза қазоси қолди</span><span class="hint">жами ${Q.rd.length} · тутилди ${KD.qz.rd}</span><div class="grp"><button class="btn" data-qz="rd:-1" aria-label="Камайтириш">−</button><button class="btn" data-qz="rd:1">+1 тутдим</button></div></div>
-    <div class="qz"><span class="big">${nmLeft}</span><span>намоз қазоси қолди</span><span class="hint">жами ${nmTot} · ўқилди ${KD.qz.nd}</span><div class="grp"><button class="btn" data-qz="nd:-1" aria-label="Камайтириш">−</button><button class="btn" data-qz="nd:1">+1 ўқидим</button></div></div></div>
+    <div class="qzgrid"><div class="qz"><span class="big">${rdLeft}</span><span>рўза қазоси қолди</span><span class="hint">жами ${rdAll}${qMr?` (тақвимдан ${Q.rd.length}, қўлда ${qMr})`:''} · тутилди ${KD.qz.rd}</span><div class="grp"><button class="btn" data-qz="rd:-1" aria-label="Камайтириш">−</button><button class="btn" data-qz="rd:1">+1 тутдим</button></div></div>
+    <div class="qz"><span class="big">${nmLeft}</span><span>намоз қазоси қолди</span><span class="hint">жами ${nmAll}${qMn?` (тақвимдан ${nmTot}, қўлда ${qMn})`:''} · ўқилди ${KD.qz.nd}</span><div class="grp"><button class="btn" data-qz="nd:-1" aria-label="Камайтириш">−</button><button class="btn" data-qz="nd:1">+1 ўқидим</button></div></div></div>
     ${Q.rd.length?`<p class="hint">Рамазондаги ҳайз/нифос кунлари: ${Q.rd.map(x=>`${new Date(x.d).getDate()} ${MON[new Date(x.d).getMonth()]} (${x.h.d} Рамазон)`).join(', ')}.</p>`:'<p class="hint">Тақвимда Рамазонга тўғри келган ҳайз ёки нифос кунлари йўқ.</p>'}
     ${Q.nm.length?`<p class="label" style="margin-top:12px">Истеҳоза кунларидаги намозлар</p><p class="hint">Қон 10 кундан ошган ёки 3 кунга етмай тўхтаган пайтда бу кунлар ҳайз эмас, истеҳоза бўлиб чиқади. Агар бу кунларда намозни тарк қилган бўлсангиз, қазо қилинади; ўқиган бўлсангиз, белгини олиб ташланг.</p>
       <ul class="qzl">${Q.nm.map(x=>`<li><label class="check"><input type="checkbox" data-ign="${x.key}" ${KD.qz.ign[x.key]?'':'checked'}> ${fdtS(x.a)} → ${fdtS(x.b)}: <b>${x.n}</b> фарз намоз</label></li>`).join('')}</ul><p class="hint">Витр ҳам вожиб бўлгани учун қазо қилинади.</p>`:''}
+    <details class="prd qzman" id="qzMan"${KD_QZOPEN?' open':''}><summary>Олдинги қазоларни киритиш</summary>
+      <p class="hint" style="margin:8px 0 10px">Тақвимга киритилмаган, илгаридан қолган қазоларингиз бўлса, сонини шу ерга ёзинг. Улар юқоридаги жамига қўшилади.</p>
+      <div class="kdrow qzf"><div class="fld"><label for="qzMr">Рўза қазоси, кун</label><input type="number" id="qzMr" min="0" max="20000" step="1" inputmode="numeric" value="${qMr}"></div>
+      <div class="fld"><label for="qzMn">Намоз қазоси, вақт</label><input type="number" id="qzMn" min="0" max="200000" step="1" inputmode="numeric" value="${qMn}"></div></div>
+      <div class="rowbtns"><button class="btn primary" id="qzMs">Сақлаш</button></div>
+      <p class="hint" id="qzMmsg" role="status">${KD_QZOPEN==='ok'?'Сақланди.':''}</p></details>
     <p class="hint">Рамазон кунлари ҳижрий тақвим бўйича аниқланади; тузатиш «Созламалар»да.</p></div>
 `;
   K.nifos=`  <div class="card"><p class="label">Нифос ва ҳомиладорлик</p>
@@ -2989,7 +3009,7 @@ ${pregCard(now)}
 `;
   /* «Созламалар → Одат ва ҳисоб» (sozlamaO) ва «Созламалар → Намоз вақтлари» (sozlamaP) учун; ҳисобга тегмайди */
   K.sozlamaO=`<div class="form">
-    <div class="fld"><span class="lbl">Аёл тури</span><div class="seg"><input type="radio" name="kdwho" id="kw-m" value="m" ${P.who==='m'?'checked':''}><label for="kw-m">Мубтадиа<br><small>одати йўқ</small></label><input type="radio" name="kdwho" id="kw-o" value="o" ${P.who==='o'?'checked':''}><label for="kw-o">Мўътада<br><small>одати бор</small></label></div></div>
+    <div class="fld"><span class="lbl">Аёл тури</span><div class="seg"><input type="radio" name="kdwho" id="kw-m" value="m" ${P.who==='m'?'checked':''}><label for="kw-m">Илк бор кўрган<br><small>ҳали одати йўқ</small></label><input type="radio" name="kdwho" id="kw-o" value="o" ${P.who==='o'?'checked':''}><label for="kw-o">Одати бор<br><small>кунлари маълум</small></label></div></div>
     <div class="two" ${P.who==='o'?'':'hidden'}><div class="fld"><label for="kdH">Ҳайз одати, кун</label><input type="number" id="kdH" min="3" max="10" step="0.5" value="${P.H||''}"></div><div class="fld"><label for="kdT">Поклик одати, кун</label><input type="number" id="kdT" min="15" max="400" step="0.5" value="${P.T||''}"></div><div class="fld"><label for="kdN">Нифос одати, кун</label><input type="number" id="kdN" min="1" max="40" step="0.5" value="${P.N||''}"></div></div>
     <div class="fld" ${P.who==='o'?'':'hidden'}><label for="kdAnc">Охирги ҳайз бошланган вақт (тақвимдан олдинги)</label><input type="datetime-local" id="kdAnc" value="${P.anchor||''}"><span class="hint">Тақвимдаги ёзувлардан одат ўзи янгиланади; бу майдон фақат бошланғич нуқта учун.</span></div>
     <div class="fld"><label for="kdGm">Ғусл, дақиқа</label><input type="number" id="kdGm" min="1" max="120" value="${P.gusl||20}"></div>
@@ -3036,7 +3056,9 @@ function kdBind(D,now){
   on('kdEditA','click',()=>hqSheet('edit'));
   on('kdStartB','click',()=>{ const a=$('#kdStart').value; if(!PT(a)) return; { const bad=kdCheck(a,null,null,{c:$('#kdColor').value}); if(bad){ alert(bad); return; } } KD.log.push({id:kid(),a,b:null,c:$('#kdColor').value}); R(); });
   on('kdStopB','click',()=>{ const e=KD.log.find(x=>!x.b&&x.c!=='oq'); const b=$('#kdStop').value; if(!e||!PT(b)) return; { const bad=kdCheck(e.a,b,e.id,{stop:true}); if(bad){ alert(bad); return; } } e.b=b; R(); });
-  on('kdMadd','click',()=>{ const a=$('#kdMa').value, b=$('#kdMb').value; if(!PT(a)||!PT(b)){ alert('Иккала вақтни тўғри киритинг.'); return; } { const bad=kdCheck(a,b,null,{c:$('#kdMc').value}); if(bad){ alert(bad); return; } } KD.log.push({id:kid(),a,b,c:$('#kdMc').value}); R(); });
+  on('kdMadd','click',()=>{ const a=$('#kdMa').value, b=$('#kdMb').value; if(!PT(a)||!PT(b)){ alert('Иккала вақтни тўғри киритинг.'); return; } { const bad=kdCheck(a,b,null,{c:$('#kdMc').value}); if(bad){ alert(bad); return; } } KD.log.push({id:kid(),a,b,c:$('#kdMc').value});
+    KD_MADD.n++; KD_MADD.msg=`Қўшилди (${KD_MADD.n}): ${fdt(PT(a))} → ${fdt(PT(b))}. Яна қўшиш учун кейингисини киритинг.`; KD_MADD.open=true; R(); KD_MADD.open=false; });
+  if(!KD_MADD.open){ KD_MADD.n=0; KD_MADD.msg=''; }
   on('kdGusl','click',()=>{ const s=kdState(kdDerive(Date.now()),Date.now()).guslPending; if(s){ KD.gusl[s.a]=Date.now(); R(); } });
   RT.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(!confirm('Бу ёзув ўчирилсинми?')) return; KD.log=KD.log.filter(e=>e.id!==b.dataset.del); R(); });
   RT.querySelectorAll('[data-bdel]').forEach(b=>b.onclick=()=>{ if(!confirm('Ўчирилсинми?')) return; KD.births=KD.births.filter(e=>e.id!==b.dataset.bdel); R(); });
@@ -3048,6 +3070,9 @@ function kdBind(D,now){
       e.a=a; e.b=bb||null; e.c=c; R(); }; $('#keA').focus(); });
   RT.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{ const d=new Date(KD.ui.m); d.setMonth(d.getMonth()+ +b.dataset.cal); KD.ui.m=d.getTime(); R(); });
   RT.querySelectorAll('[data-qz]').forEach(b=>b.onclick=()=>{ const [k,v]=b.dataset.qz.split(':'); KD.qz[k]=Math.max(0,(KD.qz[k]||0)+ +v); R(); });
+  on('qzMs','click',()=>{ const rv=$('#qzMr').value.trim(), nv=$('#qzMn').value.trim(), r=rv===''?0:+rv, n=nv===''?0:+nv, m=$('#qzMmsg');
+    if(!Number.isInteger(r)||!Number.isInteger(n)||r<0||n<0||r>20000||n>200000){ if(m) m.textContent='Сонни тўғри киритинг: 0 ёки ундан катта бутун сон.'; return; }
+    KD.qz.mr=r; KD.qz.mn=n; KD_QZOPEN='ok'; R(); KD_QZOPEN=false; });
   RT.querySelectorAll('[data-ign]').forEach(c=>c.onchange=()=>{ if(c.checked) delete KD.qz.ign[c.dataset.ign]; else KD.qz.ign[c.dataset.ign]=1; R(); });
   RT.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   on('qdAdd','click',()=>{ const d=$('#qdD').value, t=$('#qdT').value.trim();
@@ -3081,9 +3106,9 @@ function renderTools(){
   <p class="lead">Ҳар куни эмас, алоҳида вазиятларда керак бўладиган ҳисоблар: идда муддати, одатини унутган аёл (музилла) учун Рамазон қазоси ва каффорат, ҳамда маъзурлик мақомини текшириш.</p>
   <div class="card" id="t-idda"><p class="label">Идда ҳисоби</p>
     <div class="form"><div class="fld"><label for="idT">Талоқ ёки вафот вақти</label><input type="datetime-local" id="idT" value="${toLocal(now)}"></div>
-    <div class="fld"><label for="idK">Аёлнинг ҳолати</label><select id="idK"><option value="hayz">Ҳайз кўрадиган (талоқ)</option><option value="homila">Ҳомиладор</option><option value="oyisa">Ҳайз кўрмайдиган: ёш қиз ёки ойиса (талоқ)</option><option value="muzilla">Музилла — одатини унутган (талоқ)</option><option value="vafot">Эри вафот этган (ҳомиладор эмас)</option></select></div>
+    <div class="fld"><label for="idK">Аёлнинг ҳолати</label><select id="idK"><option value="hayz">Ҳайз кўрадиган (талоқ)</option><option value="homila">Ҳомиладор</option><option value="oyisa">Ҳайз кўрмайдиган: ёш қиз ёки ойиса (талоқ)</option><option value="muzilla">Одатини унутган (талоқ)</option><option value="vafot">Эри вафот этган (ҳомиладор эмас)</option></select></div>
     <label class="check" id="idRjL"><input type="checkbox" id="idRj"> Ражъий талоқ (ражъат муддатини ҳам кўрсатиш)</label></div><div id="idOut" class="tout"></div></div>
-  <div class="card" id="t-muz"><p class="label">Музилла: Рамазон қазоси ва каффорат</p>
+  <div class="card" id="t-muz"><p class="label">Одатини унутган аёл: Рамазон қазоси ва каффорат</p>
     <div class="form"><div class="fld"><label for="mzW">Нимани ҳисоблаймиз?</label><select id="mzW"><option value="rq">Рамазон қазоси</option><option value="k2">Қатл ёки ифтор каффорати (икки ой кетма-кет)</option><option value="k3">Қасам каффорати (уч кун кетма-кет)</option><option value="q10">Рамазондан 10 кун қазо</option></select></div>
     <div class="fld mzr"><label for="mzD">Ҳайз ҳақида нимани эслайсиз?</label><select id="mzD"><option value="u">Ҳеч нарса (даври ҳам, ададини ҳам)</option><option value="k">Ҳар ойда бир марта келишини</option><option value="9">Ҳар ойда 9 кун эканини</option><option value="3">Ҳайзи 3 кун эканини (поклигини унутган)</option></select></div>
     <div class="fld"><label for="mzS">Ҳайз қачон бошланарди?</label><select id="mzS"><option value="d">Кундузи ёки билмайман</option><option value="n">Кечаси</option></select></div>
@@ -3108,7 +3133,7 @@ function toolIdda(){
   if(k==='homila') h=`<p>Ҳомиладор аёлнинг иддаси <b>ҳомилани туғиши билан</b> тугайди, гарчи нифос қонини кўрмаса ҳам (6-фасл, ҳайзга хос ҳукмлар). Тақвимга туғруқ қўшилса, санаси шу бўлади.</p>`;
   else if(k==='oyisa') h=`<p>Ҳайз кўрмайдиган аёлнинг иддаси уч ой. Талоқ ой бошида бўлса, ой (ҳилол) билан, акс ҳолда 90 кун ҳисобланади: <b>${fdt(t+90*DAY)}</b> (${hijS(t+90*DAY)}).</p><p class="hint">Бу ҳукм рисолада эмас, умумий фиқҳ китобларидан; ой бошида бўлса, ҳижрий ой санасига қаранг.</p>`;
   else if(k==='vafot') h=`<p>Эри вафот этган, ҳомиладор бўлмаган аёлнинг иддаси тўрт ой ўн кун: ой бошида бўлса, ойлар билан, акс ҳолда 130 кун — <b>${fdt(t+130*DAY)}</b>.</p><p class="hint">Бу ҳукм рисолада эмас, умумий фиқҳ китобларидан; ҳайз ҳисобга кирмайди.</p>`;
-  else if(k==='muzilla') h=`<p>Музилланинг талоқ иддасида ҳайзи 10 кун, поклиги бир он кам 6 ой деб белгиланади ва иддаси <b>19 ой-у 10 кунда, илло тўрт онда</b> тугайди (5-фасл): тахминан <b>${fdt(t+(19*30+10)*DAY)}</b>.</p>${rj?`<p>Ҳайзининг миқдорини билмаса, ражъат <b>39 кун</b> ўтиши билан тугади деб ҳукм қилинади: <b>${fdt(t+39*DAY)}</b>.</p>`:''}`;
+  else if(k==='muzilla') h=`<p>Одатини унутган аёлнинг талоқ иддасида ҳайзи 10 кун, поклиги бир он кам 6 ой деб белгиланади ва иддаси <b>19 ой-у 10 кунда, илло тўрт онда</b> тугайди (5-фасл): тахминан <b>${fdt(t+(19*30+10)*DAY)}</b>.</p>${rj?`<p>Ҳайзининг миқдорини билмаса, ражъат <b>39 кун</b> ўтиши билан тугади деб ҳукм қилинади: <b>${fdt(t+39*DAY)}</b>.</p>`:''}`;
   else { const D=kdDerive(Date.now()); const hs=D.hk.filter(s=>s.k==='h'&&!s.prov);
     const inH=hs.find(s=>s.a<=t&&t<s.b); const after=hs.filter(s=>s.a>=t+6e4);
     const done=after.slice(0,3); const o=D.odat;
@@ -3195,7 +3220,7 @@ const IC={
  misol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h4M7 13h10M7 16h6"/><circle cx="16" cy="9" r="1.5" fill="currentColor"/></svg>',
  fatvo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><circle cx="10.5" cy="15" r="2.6"/><path d="M9 17.3L7.5 21l3-1.3 3 1.3-1.5-3.7"/></svg>'};
 IC.pin='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s-6.8-5.9-6.8-11.3a6.8 6.8 0 0 1 13.6 0c0 5.4-6.8 11.3-6.8 11.3z"/><circle cx="12" cy="10.2" r="2.5"/></svg>';
-const HOME=[['vosita','Махсус ҳолатлар','Идда, музилла қазоси, маъзурлик ва бошқа ҳолатлар.','i1',null,'book'],['talim','Таълим','Ибн Обидин рисоласи, дарслик, луғат, мисоллар ва тестлар.','i1',null,'cap']];
+const HOME=[['vosita','Махсус ҳолатлар','Идда, одатини унутган аёлнинг қазоси, маъзурлик ва бошқа ҳолатлар.','i1',null,'book'],['talim','Таълим','Ибн Обидин рисоласи, дарслик, луғат, мисоллар ва тестлар.','i1',null,'cap']];
 const TALIM=[['lugat','Луғат','Атамалар изоҳи ва қидирув','i3'],['misol','Мисоллар','Ибн Обидин рисоласидаги мисоллар чизма билан','i4'],['fatvo','Фатво','Расмий муфтиятнинг замонавий жавоблари','i5'],['calc','Ҳукм ҳисоби','Ўрганганингизни амалда ҳисоблаб кўринг','i1','wide']];
 const cardsHtml=L=>`<div class="hgrid">${L.map(([id,t,d,c,x,ik])=>`<button class="hcard${x?' '+x:''}" data-go="#${id}"><span class="hic ${c}">${IC[ik||id]||''}</span><b>${t}</b><span>${d}</span><i class="chv" aria-hidden="true">${IC.chevR}</i></button>`).join('')}</div>`;
 const mazNote=()=>'';
@@ -3262,43 +3287,6 @@ const SHI={
   ask:SHV('<path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.4A7.5 7.5 0 1 1 20 11.5Z"/><path d="M10.3 9.6a1.9 1.9 0 1 1 2.6 1.8c-.6.3-.9.7-.9 1.3v.4M12 15.6h.01"/>'),
   book:SHV('<path d="M12 6.5C10 5 7.2 4.5 4 4.8v13.6c3.2-.3 6 .2 8 1.7 2-1.5 4.8-2 8-1.7V4.8c-3.2-.3-6 .2-8 1.7Z"/><path d="M12 6.5v13.6"/>'),
   arrR:SHV('<path d="M5 12h14M13 6l6 6-6 6"/>')};
-/* ---------- Кунлик савол ----------
-   Манба — иловадаги тайёр савол-жавоблар: FATVO (fatvo.uz) ва рисола дарсларидаги савол-жавоблар (DARS[].qa;
-   APK'даги «Савол» қидируви ҳам шу рўйхатдан). Янги матн йўқ. Ҳар бир манба ўз ичида қатъий аралаштирилади,
-   кейин манбалар бир текис оралаштирилади (қўшни кунлар турли манбадан). Маҳаллий кун рақами % рўйхат узунлиги. */
-let DQL=null;
-function dqList(){
-  if(DQL) return DQL;
-  const G=[];
-  try{ G.push(FATVO.map((f,i)=>({s:'f',i,q:f.q,ok:!!(f.q&&f.a&&f.a.length),lbl:'Фатво · fatvo.uz'})).filter(x=>x.ok)); }catch(e){}
-  try{ DARS.forEach(d=>{ const t=(RISOLA[SECIDX[d.sec]]||{}).title||d.title;
-    const g=(d.qa||[]).map((x,k)=>({s:'r',sec:d.sec,k,q:x[0],ok:!!(x[0]&&x[1]),lbl:'Рисола · '+t})).filter(x=>x.ok);
-    G.push(shuffleIdx(g.length,d.id+11).map(j=>g[j])); }); }catch(e){}
-  const all=[]; G.forEach((g,gi)=>g.forEach((x,j)=>all.push([(j+.5)/g.length,gi,x])));
-  all.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-  return DQL=all.map(a=>a[2]);
-}
-function dqToday(now){ const L=dqList(); if(!L.length) return null; const d=new Date(now);
-  const n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5); return L[((n%L.length)+L.length)%L.length]; }
-function dqHtml(now){ const x=dqToday(now); if(!x) return '';
-  return `<section class="dqcard" id="dqCard" aria-labelledby="dqK"><div class="dqhd"><span class="dqic">${SHI.ask}</span><span class="dqk" id="dqK">Кунлик савол</span></div>
-    <p class="dqq" id="dqQ">${esc(x.q)}</p>
-    <div class="dqft"><span class="dqsrc">${SHI.book}<span>${esc(x.lbl)}</span></span><button type="button" class="btn dqgo" id="dqGo"><span>Жавобни ўқиш</span>${SHI.arrR}</button></div></section>`; }
-/* тегишли бўлимни очиб, айнан шу савол-жавобни очиқ, кўринадиган ва белгиланган ҳолда кўрсатиш */
-function dqOpen(x){ if(!x) return;
-  const hash=x.s==='f'?'#fatvo':'#talim/'+x.sec;
-  const find=()=>{ const P=$(x.s==='f'?'#p-fatvo':'#p-talim'); if(!P) return null;
-    return P.querySelectorAll(x.s==='f'?'details.qa':'#j-savol details.qa')[x.s==='f'?x.i:x.k]||null; };
-  go(hash);
-  let n=0; const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const show=el=>{ try{ el.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'}); }catch(e){ el.scrollIntoView(); } };
-  const step=()=>{ const el=find(); if(!el||location.hash!==hash){ if(++n<50) setTimeout(step,60); return; }
-    el.open=true; el.classList.remove('dqhl'); void el.offsetWidth; el.classList.add('dqhl'); show(el);
-    setTimeout(()=>{ const r=el.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) show(el); },700);
-    setTimeout(()=>el.classList.remove('dqhl'),3600); };
-  setTimeout(step,150);
-}
-window.TuhrDailyQ={list:dqList,today:dqToday,open:dqOpen};
 const WDN=['Якшанба','Душанба','Сешанба','Чоршанба','Пайшанба','Жума','Шанба'];
 /* 30 япроқ: h — ҳайз, n — нифос, g — ҳомиладорликнинг ўтган ҳафталари, p — ўтган поклик кунлари, d — бугун, t — олдинда */
 function dialHtml(col,aria){
@@ -3338,12 +3326,13 @@ function hqSheet(mode){
     ${mode==='stop'?'':pair('hqA','Бошланган',mode==='edit'?e.a:mode==='start'?nl:'')}
     ${mode==='stop'||mode==='add'?pair('hqB','Тўхтаган',mode==='stop'?nl:''):''}
     ${mode==='add'?`<div class="fld hqc"><label for="hqC">Ранги</label><select id="hqC">${COLORS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>`:''}
-    <p class="err hqerr" role="alert" hidden></p>
+    <p class="err hqerr" role="alert" hidden></p>${mode==='add'?'<p class="hqok" role="status" hidden></p>':''}
     <div class="shrow hqbtns"><button type="button" class="btn" id="hqCancel">Бекор қилиш</button><button type="button" class="btn primary" id="hqSave">Сақлаш</button></div>`);
   B.parentNode.classList.add('hqsh');
   const g=id=>B.querySelector('#'+id), val=p=>{ const d=g(p+'D'), t=g(p+'T'); return d&&t&&d.value&&t.value?d.value+'T'+t.value:''; };
   const err=t=>{ const m=B.querySelector('.hqerr'); m.textContent=t; m.hidden=!t; };
   g('hqCancel').onclick=()=>{ if(window.TuhrSheetClose) TuhrSheetClose(); };
+  let addN=0; const addIds=[];   // add: бир очилишда бир нечта ўтган қонни кетма-кет қўшиш
   g('hqSave').onclick=()=>{
     const a=mode==='stop'?e.a:val('hqA'), b=mode==='stop'||mode==='add'?val('hqB'):null;
     if(mode!=='stop'&&!a){ err('Бошланган сана ва вақтни киритинг.'); return; }
@@ -3352,7 +3341,13 @@ function hqSheet(mode){
     if(mode==='start'){ const id=kid(); KD.log.push({id,a,b:null,c:'qizil'}); HQ={msg:`Ёзилди: қон бошланиши — ${fdt(PT(a))}.`,undo:{t:'start',id},t:Date.now()}; }
     else if(mode==='stop'){ e.b=b; HQ={msg:`Ёзилди: қон тўхташи — ${fdt(PT(b))}.`,undo:{t:'stop',id:e.id},t:Date.now()}; }
     else if(mode==='edit'){ const old=e.a; e.a=a; HQ={msg:`Бошланган вақт ўзгартирилди — ${fdt(PT(a))}.`,undo:{t:'edit',id:e.id,a:old},t:Date.now()}; }
-    else { const id=kid(); KD.log.push({id,a,b,c:g('hqC').value}); HQ={msg:`Қўшилди: ${fdt(PT(a))} → ${fdt(PT(b))}.`,undo:{t:'start',id},t:Date.now()}; }
+    else { const id=kid(); KD.log.push({id,a,b,c:g('hqC').value}); addIds.push(id);
+      HQ={msg:addIds.length>1?`Қўшилди: ${addIds.length} та ёзув.`:`Қўшилди: ${fdt(PT(a))} → ${fdt(PT(b))}.`,undo:{t:'add',ids:addIds.slice()},t:Date.now()};
+      /* ойна ёпилмайди: майдонлар тозаланади, «Яна қўшиш» ёки «Тайёр» */
+      kdSave(); addN++; err(''); ['hqAD','hqAT','hqBD','hqBT'].forEach(x=>{ const el=g(x); if(el){ el.value=''; el.dispatchEvent(new Event('input',{bubbles:true})); } });
+      const ok=B.querySelector('.hqok'); if(ok){ ok.textContent=`Қўшилди (${addN}): ${fdt(PT(a))} → ${fdt(PT(b))}. Яна қўшиш учун кейингисини киритинг.`; ok.hidden=false; }
+      g('hqCancel').textContent='Тайёр';
+      try{ route(); }catch(_){ renderHome(); } return; }
     kdSave(); if(window.TuhrSheetClose) TuhrSheetClose(); try{ route(); }catch(_){ renderHome(); } };
 }
 window.TuhrHqSheet=hqSheet;
@@ -3406,11 +3401,9 @@ function renderHome(){
   const ar=`<span class="ar">${IC.arrow}</span>`; HOME_INH=inH;
   $('#p-bosh').innerHTML=`${cap}${hero}
    <div id="hTiles">${!P.reader&&G?`<button type="button" class="shpg" id="hPgTile" aria-expanded="false"><span class="orb">${IC.heart}</span><span><b>Ҳомиладорлик</b><small>${G.w}-ҳафта · кузатув ва воситалар</small></span><i class="chv" aria-hidden="true">${IC.chevR}</i></button>`:''}</div>
-   ${dqHtml(now)}
    ${P.reader?`<div class="gcard"><span class="gav">${IC.user}</span><span class="gt"><b>Сиз меҳмон сифатида кирдингиз.</b><span>Шахсий тақвим ва бугунги ҳукмлар учун рўйхатдан ўтинг.</span></span><button class="btn primary pill2" id="hReg">Рўйхатдан ўтиш ${ar}</button></div>`:mazNote()}`;
   $('#p-bosh').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   prayBind();
-  { const dq=dqToday(now), o=()=>dqOpen(dq); const a=$('#dqGo'), q=$('#dqQ'); if(a) a.onclick=o; if(q) q.onclick=o; }
   const hr=$('#hReg'); if(hr) hr.onclick=()=>obOpen(1);
   const hqa=$('#hqStart'); if(hqa) hqa.onclick=()=>hqSheet('start');
   const hqb=$('#hqStop'); if(hqb) hqb.onclick=()=>hqSheet('stop');
@@ -3418,6 +3411,7 @@ function renderHome(){
   const hqd=$('#hqAdd'); if(hqd) hqd.onclick=()=>hqSheet('add');
   const hqu=$('#hqUndo'); if(hqu) hqu.onclick=()=>{ const u=HQ.undo;
     if(u&&u.t==='start'){ const i=KD.log.findIndex(x=>x.id===u.id); if(i>=0) KD.log.splice(i,1); }
+    else if(u&&u.t==='add'&&Array.isArray(u.ids)){ KD.log=KD.log.filter(x=>!u.ids.includes(x.id)); }   // бир ойнада қўшилганларнинг ҳаммаси
     else if(u&&u.t==='stop'){ const e=KD.log.find(x=>x.id===u.id); if(e) e.b=null; }
     else if(u&&u.t==='edit'){ const e=KD.log.find(x=>x.id===u.id); if(e&&u.a) e.a=u.a; }
     kdSave(); HQ={msg:'',undo:null,t:0}; renderHome(); };
@@ -3580,14 +3574,6 @@ function renderTalim(sec){
     upd();
   }
 }
-/* ---- «Ҳукм ҳисоби» тепасида: «Мисолни танланг» (олдин «Ўрганиш»да эди) ---- */
-function calcPresetCard(){
-  const C=$('#p-calc'), G=C&&C.querySelector('.calc-grid'); if(!G||$('#tlPreset')) return;
-  const d=document.createElement('div'); d.className='cpreset hsel';
-  d.innerHTML=`<span class="hic i2">${IC.book}</span><span class="cpt"><b>Мисолни танланг</b><small>Ибн Обидин рисоласидаги тайёр мисолни ҳисоблагичга юклаш</small></span><i class="chv" aria-hidden="true">${IC.chevD}</i><select id="tlPreset" aria-label="Ибн Обидин рисоласидан мисол танлаш"><option value="">— мисолни танланг —</option>${[...new Set(PRESETS.map(p=>p.g))].map(g=>`<optgroup label="${esc(g)}">${PRESETS.map((p,i)=>p.g===g?`<option value="${i}">${esc(p.t)} · ${esc(p.d)}</option>`:'').join('')}</optgroup>`).join('')}</select>`;
-  G.before(d);
-  d.querySelector('#tlPreset').onchange=e=>{ const v=e.target.value; if(v==='') return; e.target.value=''; loadPreset(PRESETS[+v]); go('#calc'); };
-}
 /* ---- кириш (onboarding) ---- */
 let OB={step:1,d:{}};
 /* ---- меҳмон учун «Тақвимим» ёпиқ: фақат рўйхатдан ўтганлар учун ---- */
@@ -3622,7 +3608,7 @@ function obRender(){
   else body=`<p class="eyebrow">2-қадам · Ҳолатингиз</p><h2>Одатингиз</h2>
     <p class="lead">Ҳисоблар тўғри чиқиши учун ҳозирги ҳолатингизни белгиланг. Буларни кейин «Созламалар»да ўзгартириш мумкин.</p>
     <div class="form"><div class="fld"><span class="lbl">Ҳолатингиз</span><div class="obopts">
-      ${[['m','Илк бор кўрмоқдаман','Фиқҳда: мубтадиа'],['o','Одатим бор','Ҳайз ва поклик кунларим одатда бир хил. Фиқҳда: мўътада'],['mz','Одатларим бузилган','Кунларимни адаштириб қўйганман, одатимни аниқ эслай олмайман. Фиқҳда: музилла'],['homila','Ҳомиладорман','Бу даврда кўрилган қон истеҳоза ҳисобланади']].map(([k,t,x])=>`<label class="obopt"><input type="radio" name="obH" value="${k}" ${d.holat===k?'checked':''}><span><b>${t}</b><small>${x}</small></span></label>`).join('')}
+      ${[['m','Илк бор кўрмоқдаман','Фиқҳда: мубтадиа'],['o','Одатим бор','Ҳайз ва поклик кунларим одатда бир хил. Фиқҳда: мўътада'],['mz','Одатимни унутганман','Кунларимни адаштириб қўйганман, одатимни аниқ эслай олмайман. Фиқҳда: музилла'],['homila','Ҳомиладорман','Бу даврда кўрилган қон истеҳоза ҳисобланади']].map(([k,t,x])=>`<label class="obopt"><input type="radio" name="obH" value="${k}" ${d.holat===k?'checked':''}><span><b>${t}</b><small>${x}</small></span></label>`).join('')}
      </div></div>
     </div>
     <div class="obbtns"><button class="btn" id="obBack">← Орқага</button><button class="btn primary" id="obDone">Давом этиш →</button></div>
@@ -3660,7 +3646,7 @@ function renderProfile(){
 
 document.querySelectorAll('#bnav .bi').forEach(x=>{ const k=x.textContent.replace(/__IC_|__/g,''); x.innerHTML=IC[k]||''; });
 document.querySelectorAll('#bnav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
-renderLug(); renderMisol(); renderCalcForm(); calcPresetCard(); renderSavolPanel(); route();
+renderLug(); renderMisol(); renderCalcForm(); renderSavolPanel(); route();
 bnavMode();
 { const hs=document.querySelector('.hsak'); if(hs) hs.innerHTML=art('sak');
   const hp=$('#hProf'); if(hp){ hp.innerHTML=IC.user; hp.onclick=()=>go('#sozlama'); }
@@ -3671,7 +3657,7 @@ if(!KD.prof.onb) obOpen(0);
 
 <style id="tuhr-native-css">
 /* ---- PIN қулф ---- */
-#tuhrLock{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px 16px;
+#tuhrLock{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px 16px;touch-action:manipulation;
   background:var(--bg);background-image:radial-gradient(ellipse at 50% -10%,color-mix(in srgb,var(--rubric) 16%,transparent),transparent 60%)}
 #tuhrLock .lk{width:100%;max-width:320px;text-align:center}
 #tuhrLock h2{font-family:var(--display);color:var(--rubric);font-size:44px;margin:0 0 2px}
@@ -3683,7 +3669,7 @@ if(!KD.prof.onb) obOpen(0);
 .lkdots.shake{animation:lkshake .36s ease}
 @keyframes lkshake{20%,60%{translate:-8px 0}40%,80%{translate:8px 0}}
 .lkpad{display:grid;grid-template-columns:repeat(3,72px);justify-content:center;gap:14px 22px}
-.lkpad button{width:72px;height:72px;border-radius:50%;border:1px solid var(--rule);background:var(--paper);box-shadow:var(--shadow);
+.lkpad button{touch-action:manipulation;width:72px;height:72px;border-radius:50%;border:1px solid var(--rule);background:var(--paper);box-shadow:var(--shadow);
   font-family:var(--ui);font-size:26px;color:var(--ink);cursor:pointer;transition:scale .14s var(--m-ease,ease),background-color .2s ease;-webkit-tap-highlight-color:transparent}
 .lkpad button:active{scale:.94;background:var(--paper2)}
 .lkpad button.ghost{border-color:transparent;background:none;box-shadow:none;font-size:14px;color:var(--ink2)}
@@ -3774,6 +3760,13 @@ const pinRec=()=>{ try{ const o=JSON.parse(LS.get(PINK)); return o&&o.h?o:null; 
 async function pinOk(pin){ const r=pinRec(); return !!r&&(await hashPin(pin,r.s))===r.h; }
 async function pinSet(pin){ const s=hex(crypto.getRandomValues(new Uint8Array(12))); LS.set(PINK,JSON.stringify({s,h:await hashPin(pin,s)})); }
 
+/* iOS: қулф ёпилгач, саҳифа катталашган бўлса, асл ўлчамига қайтариш */
+function resetZoom(){ try{ const m=document.querySelector('meta[name=viewport]'); if(!m) return; const c='width=device-width,initial-scale=1,viewport-fit=cover';
+  if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+  /* қисқа муддат maximum-scale=1 — iOS катталашувни 1 га қайтаради; кейин одатий ҳолат (катталаштириш яна мумкин) */
+  m.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover'); clearTimeout(resetZoom.t);
+  resetZoom.t=setTimeout(()=>{ m.setAttribute('content',c); },300); }catch(e){} }
+window.TuhrResetZoom=resetZoom;
 const DEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>';
 /* mode: 'unlock' | 'set' | 'check' ; cb(ok) */
 function lockUI(mode,cb){
@@ -3789,7 +3782,7 @@ function lockUI(mode,cb){
   const msg=el.querySelector('.lkmsg'), dots=el.querySelector('.lkdots');
   const paint=()=>dots.querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i<v.length));
   const fail=t=>{ msg.textContent=t; msg.classList.add('bad'); dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake'); v=''; paint(); };
-  const close=ok=>{ document.documentElement.classList.remove('tuhr-locked');
+  const close=ok=>{ document.documentElement.classList.remove('tuhr-locked'); resetZoom();
     const a=el.animate?el.animate([{opacity:1},{opacity:0}],{duration:200,easing:'ease-out'}):null;
     const rm=()=>el.remove(); if(a) a.onfinish=rm; else rm(); cb&&cb(ok); };
   async function full(){ busy=true;
@@ -4326,11 +4319,14 @@ const VER=(window.TuhrNative&&TuhrNative.version&&/^\d/.test(TuhrNative.version)
 
 /* ---------- 1. Манба ҳақида ---------- */
 const SRC=`<p>Ушбу илова Ҳанафий фақиҳи <b>Пир Алий Биргивий</b>нинг <b>«Зухрул мутааҳҳилийн фий масааилил ҳайз»</b> рисоласи ҳамда унга муҳаққиқ <b>Ибн Обидин</b> тарафидан ёзилган шарҳ <b>«Манҳалул варидийн мин биҳаарил файз аъла зухрил мутааҳҳилийн фий масааилил ҳайз»</b> китобларига асосланган.</p>
-<p class="hint" style="margin:0">Ҳисоблар рисоладаги қоидалар асосида бажарилади.</p>`;
+<p class="hint" style="margin:0">Ҳисоблар рисоладаги қоидалар асосида бажарилади.</p>${window.TuhrDisc?window.TuhrDisc():''}`;
 function srcCard(where){ const d=document.createElement('div'); d.className='card srccard'; d.id='srcCard-'+where; d.innerHTML='<p class="label">Манба ҳақида</p>'+SRC; return d; }
 function talimSrc(){ const P=$('#p-talim'); if(!P||P.querySelector('#srcCard-t')) return; const head=P.querySelector(':scope > .phead'); if(!head) return; head.after(srcCard('t')); }
 
 /* ---------- 2. Мурожаат учун (алоқа маълумотлари бу ерда) ---------- */
+/* Telegram бот ҳаволаси: шу ерга ёзилса, «Мурожаат учун»да «Telegram орқали ёзиш» тугмаси чиқади.
+   Масалан: const TUHR_BOT_URL='https://t.me/tuhr_bot'; бўш бўлса — «тез орада» деган қисқа ёзув. */
+const TUHR_BOT_URL='';
 const CONTACT={telegram:'',email:''};   // масалан: telegram:'tuhr_app', email:'tuhr.app@gmail.com'
 const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const ICT={tg:SV('<path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/>'),ml:SV('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5L12 13l8.5-6.5"/>'),bug:SV('<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'),idea:SV('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>')};
@@ -4339,12 +4335,14 @@ function contactCard(){
   const host=$('#p-sozlama'); if(!host) return; let c=$('#ctCard'); if(c) return;
   c=document.createElement('div'); c.className='card setcard'; c.id='ctCard';
   const items=[];
-  if(CONTACT.telegram) items.push(`<a href="https://t.me/${CONTACT.telegram}" target="_blank" rel="noopener"><span class="ci">${ICT.tg}</span><span><b>Telegram орқали ёзиш</b><small>@${CONTACT.telegram}</small></span></a>`);
+  const bot=String(TUHR_BOT_URL||'').trim();
+  if(/^https:\/\//i.test(bot)) items.push(`<a class="ctbot" id="ctBot" href="${bot.replace(/"/g,'&quot;')}" target="_blank" rel="noopener"><span class="ci">${ICT.tg}</span><span><b>Telegram орқали ёзиш</b><small>Савол, таклиф ёки хато ҳақида</small></span></a>`);
+  else if(CONTACT.telegram) items.push(`<a href="https://t.me/${CONTACT.telegram}" target="_blank" rel="noopener"><span class="ci">${ICT.tg}</span><span><b>Telegram орқали ёзиш</b><small>@${CONTACT.telegram}</small></span></a>`);
   if(CONTACT.email){ items.push(`<a href="${mailto('«Tuhr»: савол')}"><span class="ci">${ICT.ml}</span><span><b>Электрон почта</b><small>${CONTACT.email}</small></span></a>`);
     items.push(`<a href="${mailto('«Tuhr»: хато ҳақида')}"><span class="ci">${ICT.bug}</span><span><b>Хато ҳақида хабар бериш</b><small>Хат ичига версия ва қурилма маълумоти қўшилади</small></span></a>`);
     items.push(`<a href="${mailto('«Tuhr»: таклиф')}"><span class="ci">${ICT.idea}</span><span><b>Таклиф юбориш</b><small>Янги имконият ёки ўзгартириш ғояси</small></span></a>`); }
   c.innerHTML=`<div class="setrow" style="display:block"><h3>Мурожаат учун</h3><p class="hint">Савол, таклиф ёки хато ҳақида бизга ёзинг — ҳар бир мурожаат дастурни яхшилашга ёрдам беради.</p>
-    ${items.length?`<div class="ctlist">${items.join('')}</div>`:'<p class="hint" style="margin-top:8px">Алоқа манзиллари тез орада қўшилади.</p>'}</div>
+    ${items.length?`<div class="ctlist">${items.join('')}</div>`:'<p class="hint" id="ctSoon" style="margin-top:8px">Telegram орқали алоқа — тез орада.</p>'}</div>
     <div class="setrow" style="display:block"><h3>Манба ҳақида</h3>${SRC}</div>`;
   host.append(c);
 }
@@ -4475,14 +4473,6 @@ onRoute();
 .tfpanel .tchips{margin:0 -12px 8px;padding:2px 12px 4px}
 .tfpanel .tun{font-size:13.5px}
 .tprog.in{display:flex;margin:6px 0 0}
-/* ---- Ҳукм ҳисоби: «Мисолни танланг» ---- */
-.cpreset{position:relative;display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:12px;margin:0 0 14px;box-shadow:var(--shadow)}
-.cpreset:focus-within{border-color:var(--gold)}
-.cpreset .hic{margin:0;flex:0 0 auto}
-.cpreset .cpt{flex:1;min-width:0}
-.cpreset b{display:block;font-family:var(--ui);font-size:15px}
-.cpreset small{display:block;font-size:12.5px;color:var(--ink2);line-height:1.35}
-.cpreset select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;font-size:16px;-webkit-appearance:none;appearance:none}
 </style>
 <script id="tuhr-menu-js">
 /* ================= СОЗЛАМАЛАР МЕНЮСИ =================
@@ -5165,7 +5155,7 @@ h3{font-weight:800;font-size:19px;line-height:1.25}
 main{padding-block:12px 60px}
 
 /* ---------- юза (карточкалар) ---------- */
-.card,details.mc,dl.lug,.reader,.toc,.acard,.hcard,.gcard,.pgtool,.pg,.pgask,.cpreset,.oqi,.oqs,.srccard,.chatcard,.obbig,.qcard,#tuhrUpd{
+.card,details.mc,dl.lug,.reader,.toc,.acard,.hcard,.gcard,.pgtool,.pg,.pgask,.oqi,.oqs,.srccard,.chatcard,.obbig,.qcard,#tuhrUpd{
   background:var(--s-surface);border:0;outline:0;border-radius:var(--s-r-card);box-shadow:var(--s-clay)}
 .card{padding:18px}
 .toc,dl.lug{overflow:hidden}
@@ -5297,8 +5287,9 @@ header.book .orn,header.book .subttl{display:none}
 .shcap .shd{flex:1;min-width:0}
 .shcap .shd b{display:block;font-weight:800;font-size:16.5px;line-height:1.25}
 .shcap .shd small{display:block;font-size:13.5px;color:var(--s-muted);font-weight:600;line-height:1.3}
-.shcap .shgear{flex:none;width:48px;height:48px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--s-base);color:var(--s-primary);cursor:pointer}
-.shcap .shgear svg{width:24px;height:24px}
+.shcap .shgear{flex:none;align-self:flex-start;width:36px;height:36px;margin:-4px -4px 0 0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--s-muted);opacity:.8;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s ease,opacity .2s ease}
+.shcap .shgear:active,.shcap .shgear:focus-visible{background:var(--s-base);opacity:1}
+.shcap .shgear svg{width:19px;height:19px}
 .shstack{position:relative;margin-top:44px}
 .shstack .shb1,.shstack .shb2{position:absolute;left:0;right:0;top:0;height:120px;border-radius:38px;transform-origin:50% 0;pointer-events:none}
 .shstack .shb1{background:linear-gradient(120deg,var(--s-primaryTint2),var(--s-primary2));transform:translateY(-14px) scale(.93);opacity:.9}
@@ -5430,8 +5421,7 @@ header.book .orn,header.book .subttl{display:none}
 
 /* ================= ҲУКМ ҲИСОБИ ================= */
 .cnow{border:0;border-radius:18px;background:var(--s-surface);box-shadow:var(--shadow);font-weight:700}
-.cpreset{padding:14px;min-height:72px}
-.cpreset .hic,.hic{border-radius:16px}
+.hic{border-radius:16px}
 .hic{background:var(--s-primaryTint);color:var(--s-primary)}
 .i1,.i2,.i5{background:var(--s-primaryTint);color:var(--s-primary)}
 .i3,.i6{background:var(--s-accentTint);color:var(--s-onAccentTint)}
@@ -5575,21 +5565,6 @@ details.qa summary .qn{font-family:var(--ui);font-weight:900}
 /* ойлик тақвим: кутилаётган ҳайз кунидаги ҳижрий рақам */
 .calg .cd.pred small.hj{color:var(--s-onHayzTint)}
 
-/* ================= БУГУН: кунлик савол ================= */
-.dqcard{margin:18px 0 0;padding:16px 16px 14px;border-radius:28px;background:var(--s-surface);box-shadow:var(--s-clay)}
-.dqhd{display:flex;align-items:center;gap:10px;margin:0 0 10px}
-.dqic{flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--s-primaryTint);color:var(--s-primary)}
-.dqic svg{width:22px;height:22px}
-.dqk{font-weight:800;font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--s-accentInk);line-height:1.2}
-.dqq{margin:0;font-size:16.5px;font-weight:800;line-height:1.42;color:var(--s-ink);display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;cursor:pointer}
-.dqft{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;margin-top:12px}
-.dqsrc{display:inline-flex;align-items:center;gap:6px;min-width:0;font-size:13.5px;font-weight:700;color:var(--s-muted);line-height:1.3}
-.dqsrc svg{flex:none;width:16px;height:16px;color:var(--s-primary)}
-.dqgo.btn{margin-left:auto;border-radius:999px;background:var(--s-primaryTint);color:var(--s-primary);box-shadow:none;padding:9px 16px}
-.dqgo.btn svg{width:18px;height:18px;flex:none}
-details.qa.dqhl{scroll-margin-top:84px;border-radius:16px;animation:dqhl 3.2s var(--s-ease) both}
-@keyframes dqhl{0%,55%{background:var(--s-primaryTint);box-shadow:0 0 0 3px var(--s-primaryTint2)}100%{background:transparent;box-shadow:0 0 0 0 transparent}}
-@media (prefers-reduced-motion:reduce){details.qa.dqhl{animation:none;background:var(--s-primaryTint);box-shadow:0 0 0 3px var(--s-primaryTint2)}}
 .rgrid .rl,.rl{min-height:44px}
 /* катта ҳарфда (xl + 130%) чиқиб кетмаслик */
 details.qa summary>span{min-width:0;overflow-wrap:anywhere}
@@ -5610,8 +5585,13 @@ details.qa summary>span{min-width:0;overflow-wrap:anywhere}
 #tuhrSheet .hqc{margin:0 0 12px}
 #tuhrSheet .hqinfo{margin:0 0 12px;font-size:15px}
 #tuhrSheet .hqerr{margin:0 0 12px!important;font-weight:700}
+#tuhrSheet .hqok{margin:0 0 12px;padding:9px 12px;border-radius:12px;background:var(--s-primaryTint,var(--paper2));color:var(--ink);font-size:14.5px;font-weight:700;line-height:1.4}
 #tuhrSheet .hqbtns{margin:6px 0 0;flex-wrap:nowrap}
 #tuhrSheet .hqbtns .btn{flex:1 1 0;min-height:52px}
+/* ---------- iOS: 16px дан кичик майдонга босилганда саҳифа катталашиб қолмаслиги учун ---------- */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea{font-size:16px!important}
+:root[data-fs="s"] main#app :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea){font-size:17.5px!important}
 </style>
 
 </body></html>
