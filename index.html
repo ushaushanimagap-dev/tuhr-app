@@ -1508,7 +1508,11 @@ function compute(inp){
   const st={H:inp.who==='o'&&inp.H?inp.H:null, T:inp.who==='o'&&inp.T?inp.T:null,
     anchor:inp.who==='o'&&isFinite(inp.anchor)?inp.anchor:null, lastEnd:null, lastFosid:false, forcedP:null};
   if(st.anchor!=null&&st.H){ const fb=inp.blood.length?Math.min(...inp.blood.map(b=>b[0])):Infinity;
-    if(fb>=st.anchor+st.H-EPS) st.lastEnd=st.anchor+st.H; else if(st.T) st.lastEnd=st.anchor-st.T; }
+    if(fb>=st.anchor+st.H-EPS) st.lastEnd=st.anchor+st.H; else if(st.T) st.lastEnd=st.anchor-st.T;
+    // inp.first: бу тақвимдаги энг биринчи қон — ундан олдинги ёзув йўқ, демак олдидан том поклик ўтган деб олинади.
+    // Одат замони (anchor) сақланади, лекин 15 кунлик поклик шарти илк қонга қўйилмайди; кейинги қонларга қоида ўз кучида.
+    if(inp.first&&st.lastEnd!=null&&fb<st.lastEnd+15*DAY-EPS){ st.lastEnd=null;
+      if(inp.mode!=='n') steps.push({k:'p',t:'Тақвимдаги илк қон: ундан олдин том поклик ўтган деб олинади, шунинг учун 15 кунлик поклик шарти бу қонга қўйилмайди.'}); } }
   const odat0={H:st.H,T:st.T,anchor:st.anchor,N:inp.N||null};
   let newN=null;
   const lastIdx=blood.length-1;
@@ -2802,7 +2806,7 @@ function kdDerive(now){
     if(g&&g.kind==='saqt_n') steps.push({k:'i',a:g.t,b:g.t,t:`${lab}: қуйидаги ҳисоб ҳайз қоидаси бўйича қилинди, лекин ҳукм шубҳали — «Нифос ва ҳомиладорлик» бўлимидаги жадвалга амал қилинг (5-фасл).`});
     if(!bl.length) { eras.push({lab,mode,bl}); continue; }
     const whoE=mode==='n'?(N?'o':'m'):(H?'o':'m');
-    const r=HZ.compute({mode,who:whoE,H,T,N,anchor:anchor==null?NaN:anchor,preg:false,blood:bl,ongoing:ongoing&&i===bounds.length-2&&bl[bl.length-1][1]>=now-6e4});
+    const r=HZ.compute({mode,who:whoE,H,T,N,anchor:anchor==null?NaN:anchor,preg:false,blood:bl,first:lastR===null,ongoing:ongoing&&i===bounds.length-2&&bl[bl.length-1][1]>=now-6e4});
     r.hk.forEach(s=>hk.push(s)); r.steps.forEach(s=>steps.push(s));
     st=r.st; lastR=r; eras.push({lab,mode,bl});
     if(r.st.H) H=r.st.H; if(r.st.T) T=r.st.T; if(r.st.anchor!=null) anchor=r.st.anchor; if(r.newN) N=r.newN;
