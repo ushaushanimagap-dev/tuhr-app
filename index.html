@@ -1508,7 +1508,11 @@ function compute(inp){
   const st={H:inp.who==='o'&&inp.H?inp.H:null, T:inp.who==='o'&&inp.T?inp.T:null,
     anchor:inp.who==='o'&&isFinite(inp.anchor)?inp.anchor:null, lastEnd:null, lastFosid:false, forcedP:null};
   if(st.anchor!=null&&st.H){ const fb=inp.blood.length?Math.min(...inp.blood.map(b=>b[0])):Infinity;
-    if(fb>=st.anchor+st.H-EPS) st.lastEnd=st.anchor+st.H; else if(st.T) st.lastEnd=st.anchor-st.T; }
+    if(fb>=st.anchor+st.H-EPS) st.lastEnd=st.anchor+st.H; else if(st.T) st.lastEnd=st.anchor-st.T;
+    // inp.first: бу тақвимдаги энг биринчи қон — ундан олдинги ёзув йўқ, демак олдидан том поклик ўтган деб олинади.
+    // Одат замони (anchor) сақланади, лекин 15 кунлик поклик шарти илк қонга қўйилмайди; кейинги қонларга қоида ўз кучида.
+    if(inp.first&&st.lastEnd!=null&&fb<st.lastEnd+15*DAY-EPS){ st.lastEnd=null;
+      if(inp.mode!=='n') steps.push({k:'p',t:'Тақвимдаги илк қон: ундан олдин том поклик ўтган деб олинади, шунинг учун 15 кунлик поклик шарти бу қонга қўйилмайди.'}); } }
   const odat0={H:st.H,T:st.T,anchor:st.anchor,N:inp.N||null};
   let newN=null;
   const lastIdx=blood.length-1;
@@ -2802,7 +2806,7 @@ function kdDerive(now){
     if(g&&g.kind==='saqt_n') steps.push({k:'i',a:g.t,b:g.t,t:`${lab}: қуйидаги ҳисоб ҳайз қоидаси бўйича қилинди, лекин ҳукм шубҳали — «Нифос ва ҳомиладорлик» бўлимидаги жадвалга амал қилинг (5-фасл).`});
     if(!bl.length) { eras.push({lab,mode,bl}); continue; }
     const whoE=mode==='n'?(N?'o':'m'):(H?'o':'m');
-    const r=HZ.compute({mode,who:whoE,H,T,N,anchor:anchor==null?NaN:anchor,preg:false,blood:bl,ongoing:ongoing&&i===bounds.length-2&&bl[bl.length-1][1]>=now-6e4});
+    const r=HZ.compute({mode,who:whoE,H,T,N,anchor:anchor==null?NaN:anchor,preg:false,blood:bl,first:lastR===null,ongoing:ongoing&&i===bounds.length-2&&bl[bl.length-1][1]>=now-6e4});
     r.hk.forEach(s=>hk.push(s)); r.steps.forEach(s=>steps.push(s));
     st=r.st; lastR=r; eras.push({lab,mode,bl});
     if(r.st.H) H=r.st.H; if(r.st.T) T=r.st.T; if(r.st.anchor!=null) anchor=r.st.anchor; if(r.newN) N=r.newN;
@@ -3351,6 +3355,7 @@ function hqSheet(mode){
     kdSave(); if(window.TuhrSheetClose) TuhrSheetClose(); try{ route(); }catch(_){ renderHome(); } };
 }
 window.TuhrHqSheet=hqSheet;
+let HOME_M=null;   // «Бугун»даги ойлик тақвимнинг ойи (Тақвимимдаги KD.ui.m дан алоҳида)
 function renderHome(){
   const now=Date.now(); const P=KD.prof;
   let D=null,S=null,st=null;
@@ -3399,11 +3404,15 @@ function renderHome(){
   }
 
   const ar=`<span class="ar">${IC.arrow}</span>`; HOME_INH=inH;
-  $('#p-bosh').innerHTML=`${cap}${hero}
+  // ---- ойлик тақвим (Тақвимимдаги kdCalS билан бир хил) ----
+  if(!HOME_M) HOME_M=new Date(now).setDate(1);
+  let hcal=''; if(!P.reader&&D){ try{ hcal=`<div class="card hcal"><p class="label">Ойлик тақвим</p>${kdCalS(D,now,HOME_M)}</div>`; }catch(e){} }
+  $('#p-bosh').innerHTML=`${cap}${hero}${hcal}
    <div id="hTiles">${!P.reader&&G?`<button type="button" class="shpg" id="hPgTile" aria-expanded="false"><span class="orb">${IC.heart}</span><span><b>Ҳомиладорлик</b><small>${G.w}-ҳафта · кузатув ва воситалар</small></span><i class="chv" aria-hidden="true">${IC.chevR}</i></button>`:''}</div>
    ${P.reader?`<div class="gcard"><span class="gav">${IC.user}</span><span class="gt"><b>Сиз меҳмон сифатида кирдингиз.</b><span>Шахсий тақвим ва бугунги ҳукмлар учун рўйхатдан ўтинг.</span></span><button class="btn primary pill2" id="hReg">Рўйхатдан ўтиш ${ar}</button></div>`:mazNote()}`;
   $('#p-bosh').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   prayBind();
+  $('#p-bosh').querySelectorAll('.hcal [data-cal]').forEach(b=>b.onclick=()=>{ const d=new Date(HOME_M); d.setMonth(d.getMonth()+ +b.dataset.cal); HOME_M=d.getTime(); renderHome(); });
   const hr=$('#hReg'); if(hr) hr.onclick=()=>obOpen(1);
   const hqa=$('#hqStart'); if(hqa) hqa.onclick=()=>hqSheet('start');
   const hqb=$('#hqStop'); if(hqb) hqb.onclick=()=>hqSheet('stop');
@@ -5592,6 +5601,9 @@ details.qa summary>span{min-width:0;overflow-wrap:anywhere}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea{font-size:16px!important}
 :root[data-fs="s"] main#app :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea){font-size:17.5px!important}
+.hcal{margin:22px 0 14px;border-radius:26px}
+.hcal .label{margin:0 0 10px}
+.hcal .shlgd{margin-top:12px}
 </style>
 
 </body></html>
