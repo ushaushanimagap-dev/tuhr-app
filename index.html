@@ -3355,6 +3355,7 @@ function hqSheet(mode){
     kdSave(); if(window.TuhrSheetClose) TuhrSheetClose(); try{ route(); }catch(_){ renderHome(); } };
 }
 window.TuhrHqSheet=hqSheet;
+let HOME_M=null;   // «Бугун»даги ойлик тақвимнинг ойи (Тақвимимдаги KD.ui.m дан алоҳида)
 function renderHome(){
   const now=Date.now(); const P=KD.prof;
   let D=null,S=null,st=null;
@@ -3403,11 +3404,15 @@ function renderHome(){
   }
 
   const ar=`<span class="ar">${IC.arrow}</span>`; HOME_INH=inH;
-  $('#p-bosh').innerHTML=`${cap}${hero}
+  // ---- ойлик тақвим (Тақвимимдаги kdCalS билан бир хил) ----
+  if(!HOME_M) HOME_M=new Date(now).setDate(1);
+  let hcal=''; if(!P.reader&&D){ try{ hcal=`<div class="card hcal"><p class="label">Ойлик тақвим</p>${kdCalS(D,now,HOME_M)}</div>`; }catch(e){} }
+  $('#p-bosh').innerHTML=`${cap}${hero}${hcal}
    <div id="hTiles">${!P.reader&&G?`<button type="button" class="shpg" id="hPgTile" aria-expanded="false"><span class="orb">${IC.heart}</span><span><b>Ҳомиладорлик</b><small>${G.w}-ҳафта · кузатув ва воситалар</small></span><i class="chv" aria-hidden="true">${IC.chevR}</i></button>`:''}</div>
    ${P.reader?`<div class="gcard"><span class="gav">${IC.user}</span><span class="gt"><b>Сиз меҳмон сифатида кирдингиз.</b><span>Шахсий тақвим ва бугунги ҳукмлар учун рўйхатдан ўтинг.</span></span><button class="btn primary pill2" id="hReg">Рўйхатдан ўтиш ${ar}</button></div>`:mazNote()}`;
   $('#p-bosh').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
   prayBind();
+  $('#p-bosh').querySelectorAll('.hcal [data-cal]').forEach(b=>b.onclick=()=>{ const d=new Date(HOME_M); d.setMonth(d.getMonth()+ +b.dataset.cal); HOME_M=d.getTime(); renderHome(); });
   const hr=$('#hReg'); if(hr) hr.onclick=()=>obOpen(1);
   const hqa=$('#hqStart'); if(hqa) hqa.onclick=()=>hqSheet('start');
   const hqb=$('#hqStop'); if(hqb) hqb.onclick=()=>hqSheet('stop');
@@ -5596,6 +5601,9 @@ details.qa summary>span{min-width:0;overflow-wrap:anywhere}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea{font-size:16px!important}
 :root[data-fs="s"] main#app :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea){font-size:17.5px!important}
+.hcal{margin:22px 0 14px;border-radius:26px}
+.hcal .label{margin:0 0 10px}
+.hcal .shlgd{margin-top:12px}
 </style>
 
 </body></html>
