@@ -168,18 +168,11 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
-          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-          if ! xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
-                 -destination 'generic/platform=iOS' -archivePath build/Tuhr.xcarchive "${AUTH[@]}" archive > archive.log 2>&1; then
-            grep -E 'error:' archive.log | head -20
-            # Jamoada ro'yxatdan o'tgan qurilma bo'lmasa, development profil yaratilmaydi.
-            # Unda arxiv imzosiz olinadi; imzoni eksport bosqichi (App Store distribution) qo'yadi.
-            echo "::warning::Imzolangan arxiv bo'lmadi — imzosiz arxivlab, eksportda imzolanadi."
-            rm -rf build/Tuhr.xcarchive
-            xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
-              -destination 'generic/platform=iOS' -archivePath build/Tuhr.xcarchive \
-              CODE_SIGNING_ALLOWED=NO archive > archive2.log 2>&1 || { grep -E 'error:' archive2.log | head -40; tail -40 archive2.log; exit 1; }
-          fi
+          # Imzosiz arxiv: development sertifikat so'ralmaydi; imzoni eksport bosqichi (cloud distribution) qo'yadi.
+          rm -rf build/Tuhr.xcarchive
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/Tuhr.xcarchive \
+            CODE_SIGNING_ALLOWED=NO archive > archive2.log 2>&1 || { grep -E 'error:' archive2.log | head -40; tail -40 archive2.log; exit 1; }
           [ -d build/Tuhr.xcarchive ] || { echo "::error::Arxiv yaratilmadi"; exit 1; }
 
       - name: App Store Connect'ga yuklash (TestFlight)
