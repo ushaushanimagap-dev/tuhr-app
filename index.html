@@ -1509,10 +1509,12 @@ function compute(inp){
     anchor:inp.who==='o'&&isFinite(inp.anchor)?inp.anchor:null, lastEnd:null, lastFosid:false, forcedP:null};
   if(st.anchor!=null&&st.H){ const fb=inp.blood.length?Math.min(...inp.blood.map(b=>b[0])):Infinity;
     if(fb>=st.anchor+st.H-EPS) st.lastEnd=st.anchor+st.H; else if(st.T) st.lastEnd=st.anchor-st.T;
-    // inp.first: бу тақвимдаги энг биринчи қон — ундан олдинги ёзув йўқ, демак олдидан том поклик ўтган деб олинади.
-    // Одат замони (anchor) сақланади, лекин 15 кунлик поклик шарти илк қонга қўйилмайди; кейинги қонларга қоида ўз кучида.
-    if(inp.first&&st.lastEnd!=null&&fb<st.lastEnd+15*DAY-EPS){ st.lastEnd=null;
-      if(inp.mode!=='n') steps.push({k:'p',t:'Тақвимдаги илк қон: ундан олдин том поклик ўтган деб олинади, шунинг учун 15 кунлик поклик шарти бу қонга қўйилмайди.'}); } }
+    // inp.first: бу тақвимдаги энг биринчи қон. «Охирги ҳайз бошланган вақт» ундан ОЛДИН бўлса — бу аёлнинг ўзи айтган
+    // олдинги ҳайз, 15 кунлик поклик шарти илк қонга ҳам қўйилади. Сана илк қон билан бир вақтда ёки ундан КЕЙИН бўлса
+    // (ёки эски санали қон кейин қўшилиб, илк қон ўзгарса) — олдинги ҳайз эмас: илк қондан олдин том поклик ўтган деб олинади.
+    // Одат замони (anchor) ҳар икки ҳолда сақланади.
+    if(inp.first&&st.lastEnd!=null&&st.anchor>=fb-EPS){ const blocked=fb<st.lastEnd+15*DAY-EPS; st.lastEnd=null;
+      if(blocked&&inp.mode!=='n') steps.push({k:'p',t:'Тақвимдаги илк қон: «Охирги ҳайз бошланган вақт» ундан олдин эмас, шунинг учун илк қондан олдин том поклик ўтган деб олинади.'}); } }
   const odat0={H:st.H,T:st.T,anchor:st.anchor,N:inp.N||null};
   let newN=null;
   const lastIdx=blood.length-1;
@@ -4736,6 +4738,7 @@ const E='cubic-bezier(.22,1,.36,1)';
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const ICN=()=>window.TuhrIC||{};
 const OPT=new Set(['prev','kdAnc','keB','obA','obPf','kdPregF','kdMa','kdMb']);   // бўш қолдириш мумкин бўлган майдонлар
+const PICK=new Set(['kdAnc','prev']);   // «Охирги/Олдинги ҳайз бошланган вақт»: бўш майдонга ўзгартирилмаган «ҳозир» сақланмайди (ҳукмга таъсир қилади)
 const LIVE=new Set(['kdStart','kdStop','kdBat','idT']);                           // «ҳозир» — вақт билан бирга юради
 const SEL='input[type="datetime-local"],input[type="date"],input[type="time"]';
 
@@ -4783,7 +4786,7 @@ const fire=el=>{ el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatc
 function openFor(el){
   if(el.disabled||CUR) return; const kind=el.__uz;
   open({kind,value:el.value,title:labelOf(el),min:el.dataset.min||'',max:el.dataset.max||'',src:el,okText:'Қўшиш',
-    clear:OPT.has(el.id)&&!!el.value,
+    clear:OPT.has(el.id)&&!!el.value, needPick:PICK.has(el.id)&&!el.value,
     onOk:v=>{ delete el.dataset.live; if(v!==el.value){ el.value=v; fire(el); } },
     onClear:()=>{ delete el.dataset.live; el.value=''; fire(el); } });
 }
@@ -4798,7 +4801,7 @@ function open(o){
   const clamp=d=>{ if(mx&&dayStart(d)>mx) return new Date(mx.getFullYear(),mx.getMonth(),mx.getDate(),d.getHours(),d.getMinutes());
     if(mn&&dayStart(d)<mn) return new Date(mn.getFullYear(),mn.getMonth(),mn.getDate(),d.getHours(),d.getMinutes()); return d; };
   if(kind!=='time') sel=clamp(sel);
-  CUR={o,kind,sel,vy:sel.getFullYear(),vm:sel.getMonth(),mode:'d',mn,mx,clamp};
+  CUR={o,kind,sel,vy:sel.getFullYear(),vm:sel.getMonth(),mode:'d',mn,mx,clamp,touched:false};
   const el=document.createElement('div'); el.id='uzPick'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-labelledby','uzpL');
   el.innerHTML=`<div class="uzp" tabindex="-1"><div class="grab" aria-hidden="true"></div>
     <button type="button" class="uzp-x" data-a="x" aria-label="Ёпиш">×</button>
@@ -4855,11 +4858,11 @@ function bindWheel(w){ const n=w.dataset.w==='h'?24:60;
   w.addEventListener('click',e=>{ const b=e.target.closest('b[data-v]'); if(b) w.scrollTo({top:+b.dataset.v*IH,behavior:RM.matches?'auto':'smooth'}); });
   w.addEventListener('keydown',e=>{ const d=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:e.key==='PageUp'?-5:e.key==='PageDown'?5:0; if(!d) return; e.preventDefault(); e.stopPropagation();
     const v=Math.max(0,Math.min(n-1,at()+d)); w.scrollTo({top:v*IH,behavior:'auto'}); setPart(w.dataset.w,v); }); }
-function setPart(which,v){ if(!CUR) return; const d=new Date(CUR.sel); if(which==='h') d.setHours(v); else d.setMinutes(v); CUR.sel=d; err(''); head(); }
+function setPart(which,v){ if(!CUR) return; const d=new Date(CUR.sel); if(which==='h') d.setHours(v); else d.setMinutes(v); if(d.getTime()!==CUR.sel.getTime()) CUR.touched=true; CUR.sel=d; err(''); head(); }
 function err(t){ const p=$('#uzPick .uzp-err'); if(p){ p.hidden=!t; p.textContent=t||''; } }
 function onClick(e){ const el=$('#uzPick'); if(!el||!CUR) return;
   if(e.target===el){ act('x'); return; }
-  const d=e.target.closest('[data-d]'); if(d&&!d.disabled){ const s=CUR.sel; CUR.sel=new Date(CUR.vy,CUR.vm,+d.dataset.d,s.getHours(),s.getMinutes()); err(''); head(); cal(); const f=el.querySelector('.uzp-g [aria-selected="true"]'); if(f) f.focus({preventScroll:true}); return; }
+  const d=e.target.closest('[data-d]'); if(d&&!d.disabled){ const s=CUR.sel; CUR.sel=new Date(CUR.vy,CUR.vm,+d.dataset.d,s.getHours(),s.getMinutes()); CUR.touched=true; err(''); head(); cal(); const f=el.querySelector('.uzp-g [aria-selected="true"]'); if(f) f.focus({preventScroll:true}); return; }
   const m=e.target.closest('[data-mo]'); if(m&&!m.disabled){ CUR.vm=+m.dataset.mo; CUR.mode='d'; cal(1); return; }
   const a=e.target.closest('[data-a]'); if(a&&!a.disabled) act(a.dataset.a);
 }
@@ -4867,8 +4870,8 @@ function act(k){ if(!CUR) return; const o=CUR.o;
   if(k==='pm'||k==='nm'){ const d=k==='pm'?-1:1; const t=new Date(CUR.vy,CUR.vm+d,1); CUR.vy=t.getFullYear(); CUR.vm=t.getMonth(); cal(d); return; }
   if(k==='py'||k==='ny'){ CUR.vy+=k==='py'?-1:1; cal(k==='py'?-1:1); return; }
   if(k==='mode'){ CUR.mode=CUR.mode==='d'?'m':'d'; cal(); return; }
-  if(k==='now'){ const n=new Date(); n.setSeconds(0,0); CUR.sel=CUR.kind==='time'?n:CUR.clamp(n); CUR.vy=CUR.sel.getFullYear(); CUR.vm=CUR.sel.getMonth(); CUR.mode='d'; err(''); head(); cal(); setWheels(true); return; }
-  if(k==='ok'){ const v=iso(CUR.kind,CUR.sel); const bad=o.check?o.check(v):''; if(bad){ err(bad); return; } close(()=>o.onOk&&o.onOk(v)); return; }
+  if(k==='now'){ const n=new Date(); n.setSeconds(0,0); CUR.sel=CUR.kind==='time'?n:CUR.clamp(n); CUR.touched=true; CUR.vy=CUR.sel.getFullYear(); CUR.vm=CUR.sel.getMonth(); CUR.mode='d'; err(''); head(); cal(); setWheels(true); return; }
+  if(k==='ok'){ if(o.needPick&&!CUR.touched){ err('Аввал санани танланг — ҳозирги вақт ўз-ўзидан сақланмайди.'); return; } const v=iso(CUR.kind,CUR.sel); const bad=o.check?o.check(v):''; if(bad){ err(bad); return; } close(()=>o.onOk&&o.onOk(v)); return; }
   if(k==='clr'){ close(()=>o.onClear&&o.onClear()); return; }
   if(k==='ex'){ close(()=>o.extra&&o.extra.fn&&o.extra.fn()); return; }
   if(k==='x'){ close(()=>o.onCancel&&o.onCancel()); }
