@@ -1,6 +1,7 @@
 # «Охирги/Олдинги ҳайз бошланган вақт» майдонлари: бўш майдонда ғилдиракни қимирлатмай «Қўшиш» босилса,
 # ҳозирги вақт сақланмаслиги керак. Ишлатиш: python3 tests/picker-now.check.py [index.html]   (playwright керак)
 import json, sys, os, datetime
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 F = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'index.html'))
 KD = {"v": 1, "prof": {"who": "o", "H": 6, "T": 24, "N": 0, "anchor": "", "pr": {}, "gusl": 20, "hoff": -1, "onb": True, "ism": "Тест", "yosh": "24", "hol": "o"},
@@ -10,10 +11,10 @@ ok = True
 def check(name, cond):
     global ok; ok &= bool(cond); print(('OK  ' if cond else 'FAIL') + '  ' + name)
 with sync_playwright() as p:
-    b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 390, "height": 844}, timezone_id="Asia/Tashkent"); pg = ctx.new_page()
+    b = p.chromium.launch(channel=os.getenv('TUHR_BROWSER')); ctx = b.new_context(viewport={"width": 390, "height": 844}, timezone_id="Asia/Tashkent"); pg = ctx.new_page()
     pg.clock.install(time=datetime.datetime(2026, 12, 20, 10, 30, tzinfo=datetime.timezone(datetime.timedelta(hours=5))))
     pg.add_init_script("localStorage.setItem('hayz-kd-v1',%s);localStorage.setItem('hayz-tour','1');" % json.dumps(json.dumps(KD, ensure_ascii=False)))
-    pg.goto("file://" + F + "#bosh"); pg.wait_for_timeout(900)
+    pg.goto(Path(F).as_uri() + "#bosh"); pg.wait_for_timeout(900)
     pg.evaluate("()=>{const o=document.getElementById('opening'); if(o) o.click();}"); pg.wait_for_timeout(500)
     anc = lambda: pg.evaluate("()=>JSON.parse(localStorage.getItem('hayz-kd-v1')).prof.anchor")
     pg.evaluate("()=>{location.hash='#sozlama/odat'}"); pg.wait_for_timeout(1200)

@@ -92,7 +92,8 @@ const C = [
   ['OA сана бугун: давом этмоқда 2 кун — сана эътиборга олинмайди', kd(Object.assign({}, O, { anchor: iso(NOW) }), [{ id: 'x', a: iso(NOW - 2 * DAY), b: null, c: 'qizil' }]), 'h' + Math.round((NOW - 2 * DAY - T0) / DAY * 100) / 100 + '-' + Math.round((NOW - T0) / DAY * 100) / 100 + 'p'],
   // 7) Бошқа қоидалар ўзгармаслиги керак
   ['8 ёшли қиз — истеҳоза', kd(Object.assign({}, M, { yosh: 8 }), [rec(0, 6)]), ''],
-  ['Ҳомиладорликда — истеҳоза', kd(M, [rec(0, 6)], { preg: { on: true, from: at(-60), basis: 'lmp' } }), ''],
+  ['Ҳомиладорлик санаси тасдиқланган — истеҳоза', kd(M, [rec(0, 6)], { preg: { on: true, from: at(-60), basis: 'conc' } }), ''],
+  ['Охирги ҳайз санаси таснифни ўзгартирмайди', kd(M, [rec(0, 6)], { preg: { on: true, from: at(-60), basis: 'lmp' } }), 'h0-6'],
   ['Туғруқдан кейин 30 кун — нифос', kd(M, [rec(0, 30)], { births: [{ id: 'b', at: at(0), kind: 'tola' }] }), 'n0-30'],
 ];
 
