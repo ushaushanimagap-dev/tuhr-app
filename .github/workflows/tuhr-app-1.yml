@@ -331,8 +331,11 @@ jobs:
           set -euo pipefail
           curl -fsSL --retry 3 -o bundletool.jar https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar
           java -jar bundletool.jar validate --bundle=tuhr-1.0.${{ env.CODE }}.aab
-          java -jar bundletool.jar build-apks --bundle=tuhr-1.0.${{ env.CODE }}.aab --output=test.apks --mode=universal
+          keytool -genkeypair -keystore "$RUNNER_TEMP/test.p12" -alias temporary -keyalg RSA -keysize 2048 -validity 2 -storepass android -keypass android -dname "CN=Ephemeral Android Test"
+          java -jar bundletool.jar build-apks --bundle=tuhr-1.0.${{ env.CODE }}.aab --output=test.apks --mode=universal --ks="$RUNNER_TEMP/test.p12" --ks-pass=pass:android --ks-key-alias=temporary --key-pass=pass:android
           unzip -q test.apks universal.apk
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --verbose universal.apk
       - name: Android 34 emulator launch and restart
         run: |
           set -euo pipefail
