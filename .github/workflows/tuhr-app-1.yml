@@ -2,6 +2,12 @@ name: Tuhr yigish v3
 
 on:
   workflow_dispatch:
+    inputs:
+      reuse14:
+        description: 'Run the emulator against verified 1.0.14 without rebuilding'
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -11,6 +17,7 @@ env:
 
 jobs:
   build:
+    if: ${{ !inputs.reuse14 }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -298,12 +305,23 @@ jobs:
 
   android-smoke:
     needs: build
+    if: ${{ always() && !cancelled() && (inputs.reuse14 || needs.build.result == 'success') }}
+    permissions:
+      actions: read
+      contents: read
+    env:
+      CODE: ${{ inputs.reuse14 && '14' || github.run_number }}
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: tuhr-1.0.${{ github.run_number }}
+          name: tuhr-1.0.${{ env.CODE }}
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.reuse14 && '52869090821' || github.run_id }}
+      - name: Check uploaded AAB checksum before testing
+        if: inputs.reuse14
+        run: echo 'bc62e8a43107690411bd61eef45d881a0efcda1a33e656668fc26519965f5ae7  tuhr-1.0.14.aab' | sha256sum -c -
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -312,22 +330,36 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSL --retry 3 -o bundletool.jar https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar
-          java -jar bundletool.jar validate --bundle=tuhr-1.0.${{ github.run_number }}.aab
-          java -jar bundletool.jar build-apks --bundle=tuhr-1.0.${{ github.run_number }}.aab --output=test.apks --mode=universal
+          java -jar bundletool.jar validate --bundle=tuhr-1.0.${{ env.CODE }}.aab
+          java -jar bundletool.jar build-apks --bundle=tuhr-1.0.${{ env.CODE }}.aab --output=test.apks --mode=universal
           unzip -q test.apks universal.apk
-      - name: Android 35 emulator launch and restart
+      - name: Android 34 emulator launch and restart
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           sudo setfacl -m u:"$(whoami)":rw /dev/kvm || sudo chown "$(whoami)" /dev/kvm
-          sdkmanager "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
-          echo no | avdmanager create avd -n tuhr -k "system-images;android-35;google_apis;x86_64" -d pixel_6
-          emulator -avd tuhr -port 5554 -no-window -no-boot-anim -no-audio -no-snapshot -gpu swiftshader_indirect -camera-back none -camera-front none > emulator.log 2>&1 &
-          trap 'adb emu kill || true' EXIT
-          timeout 330 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done'
+          sdkmanager "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64"
+          echo no | avdmanager create avd -n tuhr -k "system-images;android-34;google_apis;x86_64" -d pixel_6
+          df -h .
+          ls -l /dev/kvm
+          emulator -version
+          emulator -accel-check
+          adb start-server
+          emulator -avd tuhr -port 5554 -no-window -no-boot-anim -no-audio -no-snapshot -gpu swiftshader -no-metrics -memory 2048 -cores 2 -camera-back none -camera-front none > emulator.log 2>&1 &
+          pid=$!
+          trap 'tail -70 emulator.log; adb emu kill || true' EXIT
+          for attempt in {1..100}; do
+            kill -0 "$pid"
+            if adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then break; fi
+            sleep 3
+          done
+          adb shell getprop sys.boot_completed | grep 1
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          sleep 5
           adb shell input keyevent 82
           adb install universal.apk
-          adb shell dumpsys package uz.tuhr.app | grep 'versionCode=${{ github.run_number }} '
+          adb shell dumpsys package uz.tuhr.app | grep 'versionCode=${{ env.CODE }} '
           for state in first restart; do
             adb shell am force-stop uz.tuhr.app
             adb shell am start -W -n uz.tuhr.app/.MainActivity
