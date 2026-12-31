@@ -42,7 +42,11 @@ with sync_playwright() as pw:
               },remove:async({key})=>{delete mem[key];sessionStorage.mem=JSON.stringify(mem)}}
           }};
         }""" % json.dumps(scenario))
-        p.goto(html.resolve().as_uri()+'#bosh')
+        # Keep Web Storage on the same secure origin across WebView reloads.
+        # Fulfil the document locally, retaining offline mode and the exact bundle.
+        p.route('https://tuhr.test/', lambda route: route.fulfill(
+            body=html.read_bytes(), content_type='text/html; charset=utf-8'))
+        p.goto('https://tuhr.test/#bosh')
         p.wait_for_function('window.TuhrPrefs&&!TuhrPrefs.pending')
         if scenario!='truncated':
             p.click('#opening')
@@ -66,7 +70,9 @@ with sync_playwright() as pw:
             p.reload()
             p.wait_for_function('window.TuhrPrefs&&!TuhrPrefs.pending')
             saved=p.evaluate("mem['hayz-preg-v1']??null")
-            assert local==p.evaluate("localStorage.getItem('hayz-preg-v1')")
+            restored=p.evaluate("localStorage.getItem('hayz-preg-v1')")
+            assert restored==local, (scenario, _, local, restored, p.evaluate(
+                "[!!sessionStorage.mem, !!TuhrPrefs.trackingWarning, !!localStorage['hayz-kd-v1-track-retry']]"))
             blocked=p.evaluate('!!TuhrPrefs.trackingWarning')
             if scenario in ('truncated','changed','wholeDeletion'):
                 assert saved==initial and blocked,(scenario,saved,blocked)

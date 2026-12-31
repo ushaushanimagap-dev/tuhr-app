@@ -23,6 +23,9 @@ with sync_playwright() as pw:
     page.click('#tlug')
     for index in (3, 8):
         link = page.locator('#lug .row button[data-go]').nth(index)
+        # Layout must settle before recording the actual reading position.
+        link.wait_for(state='visible')
+        page.evaluate("document.fonts.ready.then(()=>true)")
         link.evaluate("el => el.scrollIntoView({block:'center',behavior:'instant'})")
         saved = page.evaluate('scrollY')
         assert saved > 0
@@ -35,7 +38,8 @@ with sync_playwright() as pw:
         page.wait_for_url('**#lugat')
         page.wait_for_function("i=>document.activeElement===document.querySelectorAll('#lug .row button[data-go]')[i]", arg=index)
         assert page.input_value('#q') == 'hayz'
-        assert abs(page.evaluate('scrollY') - saved) <= 2
+        restored = page.evaluate('scrollY')
+        assert abs(restored - saved) <= 2, (index, saved, restored, link.bounding_box())
     page.click('#hBack')
     page.wait_for_url('**#talim')
     assert page.input_value('#tq') == 'hayz'

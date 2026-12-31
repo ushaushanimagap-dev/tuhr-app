@@ -42,7 +42,11 @@ with sync_playwright() as pw:
               remove:async({key})=>{delete db[key];commit()}}
           }};
         }""" % json.dumps(scenario=='legacy'))
-        p.goto(html.resolve().as_uri()+'#bosh')
+        # Keep Web Storage on the same secure origin across WebView reloads.
+        # Fulfil the document locally, retaining offline mode and the exact bundle.
+        p.route('https://tuhr.test/', lambda route: route.fulfill(
+            body=html.read_bytes(), content_type='text/html; charset=utf-8'))
+        p.goto('https://tuhr.test/#bosh')
         def ready():
             p.wait_for_function('window.TuhrPrefs&&!TuhrPrefs.pending')
             p.click('#opening')
@@ -84,7 +88,9 @@ with sync_playwright() as pw:
             p.reload()
             ready()
             p.evaluate('TuhrPrefs.flush()')
-            assert p.evaluate("localStorage['hayz-preg-v1']")==local
+            restored=p.evaluate("localStorage.getItem('hayz-preg-v1')")
+            assert restored==local, (scenario, _, local, restored, p.evaluate(
+                "[!!sessionStorage.db, !!TuhrPrefs.trackingWarning, !!localStorage['hayz-kd-v1-track-retry']]"))
             if scenario in ('phoneEdit','phoneProfile','deleted'):
                 assert p.evaluate('!!TuhrPrefs.trackingWarning'),scenario
                 assert p.evaluate("db['hayz-preg-v1']??null")==before.get('hayz-preg-v1')
