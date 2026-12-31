@@ -69,9 +69,9 @@ plutil -p "$PL"
 echo "== Tekshiruv: plaginlar iOS loyihasida bormi"
 cat ios/App/App/capacitor.config.json
 grep -n "pod '" ios/App/Podfile
-for p in CapacitorLocalNotifications CapacitorPreferences CapacitorFilesystem CapacitorHaptics CapacitorShare CapacitorApp; do
+for p in CapacitorLocalNotifications CapacitorPreferences CapacitorFilesystem CapacitorHaptics CapacitorShare CapacitorApp CapacitorSplashScreen CapacitorStatusBar; do
   grep -q "$p" ios/App/Podfile || { echo "::error::$p plagini Podfile'da yo'q"; exit 1; }
 done
 grep -q 'LocalNotificationsPlugin' ios/App/App/capacitor.config.json || { echo "::error::LocalNotificationsPlugin ro'yxatda yo'q"; exit 1; }
-grep -q 'return null;' ios/App/App/public/index.html || { echo "::error::Yangilanish xabari o'chirilmagan"; exit 1; }
+cmp www/index.html ios/App/App/public/index.html || { echo "::error::HTML nusxasi aslidan farq qiladi"; exit 1; }
 echo "Tayyor: $VERSION ($BUILD)"

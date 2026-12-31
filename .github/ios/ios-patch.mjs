@@ -9,13 +9,23 @@ let h = readFileSync(f, 'utf8');
 
 // Majburiy almashtirishlar: topilmasa, yig'ish to'xtaydi.
 const required = [
-  ['async function checkUpdate(manual){', 'async function checkUpdate(manual){ return null;'],
+  ["const REPO='ushaushanimagap-dev/tuhr-app';", ''],
+  ['window.TuhrNative={askExit,', 'window.TuhrNative={'],
+  ['card(); lockNow(); backBtn(); reschedule();', 'card(); lockNow(); reschedule();'],
+  ['if(NATIVE) setTimeout(()=>checkUpdate(false),2500);', ''],
+  [' SB.setBackgroundColor({color:bg});', ''],
   ["${/^\\d/.test(TUHR_VERSION)?'<div class=\"tzbtns\"><button class=\"btn\" type=\"button\" id=\"tzUpd\">Янгиланишни текшириш</button></div>':''}", ''],
 ];
-// Ixtiyoriy almashtirishlar: iPhone foydalanuvchisi uchun tabiiyroq matn.
-const optional = [
-  ['Уни Google Drive ёки Telegram «Сақланганлар»га юбориб қўйинг.', 'Уни iCloud Drive ёки Telegram «Сақланганлар»га юбориб қўйинг.'],
-];
+// Keep Android-only actions out of the iOS app entirely.
+function cut(start, end) {
+  const a = h.indexOf(start);
+  const b = h.indexOf(end, a);
+  if (a < 0 || b < 0) throw new Error('Missing iOS boundary: ' + start);
+  h = h.slice(0, a) + h.slice(b);
+}
+cut('const vnum=s=>', '/* ---------- Созламалар: янги карточка');
+cut("  const u=$('#tzUpd');", '\n}\n\n/* ---------- «Иловадан');
+cut('function askExit(){', 'window.TuhrNative=');
 
 for (const [a, b] of required) {
   if (!h.includes(a)) { console.error("::error::iOS uchun o'zgartiriladigan joy topilmadi: " + a.slice(0, 60)); process.exit(1); }
@@ -27,9 +37,8 @@ const webCard = /\n[ \t]*<div class="card oqweb">[\s\S]*?<\/a><\/div>(?=`;)/;
 if (!webCard.test(h)) { console.error("::error::iOS uchun «Веб-версияда сўраш» kartasi topilmadi"); process.exit(1); }
 h = h.replace(webCard, '');
 
-for (const [a, b] of optional) {
-  if (h.includes(a)) h = h.split(a).join(b);
-  else console.log("::warning::Ixtiyoriy matn topilmadi (o'zgartirilmadi): " + a.slice(0, 40));
+if (/api\.github\.com|checkUpdate\(|\.exitApp\(|id="tzUpd"|\.setBackgroundColor\(/.test(h)) {
+  throw new Error('Unexpected Android code in iOS app');
 }
 
 // Tekshiruv: foydalanuvchiga ko'rinadigan matnlarda Android / Google Play / APK so'zlari qolmasligi kerak.
