@@ -38,6 +38,11 @@ with sync_playwright() as pw:
         page.wait_for_url('**#lugat')
         page.wait_for_function("i=>document.activeElement===document.querySelectorAll('#lug .row button[data-go]')[i]", arg=index)
         assert page.input_value('#q') == 'hayz'
+        # History traversal can restore focus before the route's animation frame.
+        # Require the actual saved offset, then verify it persists after paint.
+        page.wait_for_function('y=>Math.abs(scrollY-y)<=2', arg=saved, timeout=1500)
+        page.evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
+        assert link.evaluate('el=>document.activeElement===el')
         restored = page.evaluate('scrollY')
         assert abs(restored - saved) <= 2, (index, saved, restored, link.bounding_box())
     page.click('#hBack')
