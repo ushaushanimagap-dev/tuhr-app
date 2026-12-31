@@ -341,9 +341,14 @@ jobs:
           sudo apt-get install --no-install-recommends -y libpulse0 libnss3 libx11-6 libxcomposite1 libxcursor1 libxi6 libxtst6 libxrandr2 libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0 libgl1 libegl1 libasound2t64 libdbus-1-3
           sudo setfacl -m u:"$(whoami)":rw /dev/kvm || sudo chown "$(whoami)" /dev/kvm
           sdkmanager "platform-tools" "emulator" "system-images;android-34;google_apis;x86_64"
-          echo no | avdmanager create avd -n tuhr -k "system-images;android-34;google_apis;x86_64" -d pixel_6
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -p "$ANDROID_AVD_HOME/tuhr.avd" -n tuhr -k "system-images;android-34;google_apis;x86_64" -d pixel_6
           df -h .
           ls -l /dev/kvm
+          test -s "$ANDROID_AVD_HOME/tuhr.avd/config.ini"
+          printf 'avd.ini.encoding=UTF-8\npath=%s/tuhr.avd\ntarget=android-34\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/tuhr.ini"
+          emulator -list-avds
           emulator -version
           emulator -accel-check
           adb start-server
