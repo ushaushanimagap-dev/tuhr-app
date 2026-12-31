@@ -4092,9 +4092,8 @@ function renderHome(){
       note=`<p class="hnote">Қон бошланганда қуйидаги тугмани босинг — шундан кейин ҳукмлар, тақвим ва ҳисоблар шу ерда кўринади.</p>`;
     }
     const fresh=HQ.msg&&(Date.now()-HQ.t<40000);
-    const empty=!G&&!CY&&!op&&!KD.log.length&&!KD.preg.on;
-    hero=(needsProfile(P)?profilePrompt():KD.preg.on&&!G?`<div class="shstack"><div class="shhero first-entry"><h2>Ҳомиладорлик</h2><p class="hnote">Сана киритилмаган. Муддат ва қон таснифи учун маълумот етарли эмас.</p><button class="btn" type="button" id="setPregDate">Санани киритиш</button></div></div>`:empty?`<div class="shstack"><div class="shhero first-entry">${prayHtml(now,false)}<svg class="tuhr-flower" viewBox="0 0 96 114" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3" aria-hidden="true"><path d="M48 106Q57 85 48 54M51 98Q43 77 12 62Q13 87 51 98M52 86Q52 67 85 47Q82 73 52 86" fill="currentColor" fill-opacity=".08"/><path d="M20 70Q42 87 51 98M52 86Q59 76 77 57"/><path d="M48 54C29 56 18 37 19 13C32 23 41 20 48 32C54 20 69 21 76 9C77 35 66 53 48 54Z" fill="currentColor" fill-opacity=".15"/><path d="M32 21Q34 11 45 4Q54 10 61 20M25 23Q38 35 48 54Q49 35 68 22M48 32Q45 39 48 54M35 29Q41 36 43 43"/><path d="M8 38v10m-4-5h8M83 85v12m-6-6h12"/><circle cx="88" cy="29" r="2" fill="currentColor"/></svg><h2>Биринчи ёзув</h2><p class="hnote">Қон ҳозир бошланган бўлса, белгиланг. Аввалги санани ҳам киритишингиз мумкин.</p></div></div>`:`<div class="shstack"><div class="shb2" aria-hidden="true"></div><div class="shb1" aria-hidden="true"></div>
-      <div class="shhero">${prayHtml(now,inH)}${dialHtml(col,aria)}<div class="shnum${G?' shpregtime':''}" aria-hidden="true"><b>${big}</b> ${suf?`<span>${suf}</span>`:''}</div>${chip}${ph}${note}</div></div>`)+`
+    hero=(needsProfile(P)?profilePrompt():KD.preg.on&&!G?`<div class="shstack"><div class="shhero first-entry"><h2>Ҳомиладорлик</h2><p class="hnote">Сана киритилмаган. Муддат ва қон таснифи учун маълумот етарли эмас.</p><button class="btn" type="button" id="setPregDate">Санани киритиш</button></div></div>`:`<div class="shstack"><div class="shb2" aria-hidden="true"></div><div class="shb1" aria-hidden="true"></div>
+      <div class="shhero">${prayHtml(now,inH)}${dialHtml(col,aria)}<div class="shnum${G?' shpregtime':''}" aria-hidden="true"><b>${big}</b>${G?" ":""}${suf?`<span>${suf}</span>`:''}</div>${chip}${ph}${note}</div></div>`)+`
       <div class="shacts"><button type="button" class="btn${op?'':' primary'}" id="hqStart"${op?' disabled':''}>${SHI.drop}<span>Қон бошланди</span></button><button type="button" class="btn${op?' primary':''}" id="hqStop"${op?'':' disabled'}>${SHI.dropcheck}<span>Қон тўхтади</span></button></div>
       <div class="hqlinks">${op?`<button type="button" class="link-sec" id="hqEdit">Бошланган: ${fdt(PT(op.a))} · <u>Ўзгартириш</u></button>`:''}<button type="button" class="link-sec" id="hqAdd">+ Ўтган қонни қўшиш</button></div>
       ${fresh?`<div class="qbar shqbar"><span class="qmsg${HQ.bad?' warn':''}">${HQ.msg}${HQ.undo?'<button class="btn" id="hqUndo">Бекор қилиш</button>':''}</span></div>`:''}`;
@@ -4341,7 +4340,7 @@ function obRender(){
   const dots=s===0?'<div></div>':`<div class="obdots"><i class="${s===1?'on':''}"></i><i class="${s===2?'on':''}"></i></div>`;
   const scr=`<div class="optseg scr obscr" role="group" aria-label="Ёзув"><button data-s="cyr" aria-pressed="${SCRIPT==='cyr'}">Кирилл</button><button data-s="lat" aria-pressed="${SCRIPT==='lat'}">Lotin</button></div>`;
   let body='';
-  if(s===0) body=`<svg class="tuhr-flower" viewBox="0 0 96 114" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3" aria-hidden="true"><path d="M48 106Q57 85 48 54M51 98Q43 77 12 62Q13 87 51 98M52 86Q52 67 85 47Q82 73 52 86" fill="currentColor" fill-opacity=".08"/><path d="M20 70Q42 87 51 98M52 86Q59 76 77 57"/><path d="M48 54C29 56 18 37 19 13C32 23 41 20 48 32C54 20 69 21 76 9C77 35 66 53 48 54Z" fill="currentColor" fill-opacity=".15"/><path d="M32 21Q34 11 45 4Q54 10 61 20M25 23Q38 35 48 54Q49 35 68 22M48 32Q45 39 48 54M35 29Q41 36 43 43"/><path d="M8 38v10m-4-5h8M83 85v12m-6-6h12"/><circle cx="88" cy="29" r="2" fill="currentColor"/></svg><h2>Tuhr</h2>
+  if(s===0) body=`<h2>Tuhr</h2>
     <p class="lead">Ҳанафий мазҳаби бўйича ҳайз, нифос ва истеҳоза ҳукмларини ўрганиш ва ҳисоблаш учун. Қандай кирасиз?</p>
     <div class="obchoice"><button class="obbig" id="obReg"><span class="hic i1">${IC.kundalik}</span><span><b>Рўйхатдан ўтиш</b><small>Аёллар учун: шахсий тақвим, бугунги ҳукмлар ва одат ҳисоби</small></span></button>
     <button class="obbig" id="obGuest"><span class="hic i2">${IC.talim}</span><span><b>Меҳмон сифатида кириш</b><small>Эркаклар, устозлар, талабалар ва ҳамма учун: Ибн Обидин рисоласи, дарслик, калькулятор, савол-жавоб — ҳеч нарса сўралмайди</small></span></button></div>
@@ -4417,10 +4416,13 @@ function obClose(){ const el=$('#onb'); if(el){ if(window.TuhrMotion) TuhrMotion
 function renderProfile(){
   let box=$('#profCard'); if(!box){ box=document.createElement('div'); box.className='card setcard'; box.id='profCard'; const sc=document.querySelector('#p-sozlama .setcard'); sc.parentNode.insertBefore(box,sc); }
   const P=KD.prof;
+  document.getElementById('guestHint')?.remove();
   if(P.reader){ box.innerHTML=`<div class="setrow"><div><h3>Меҳмон режими</h3><p class="hint">Шахсий тақвим ва бугунги ҳукмлар учун рўйхатдан ўтинг. Бу қурилмада аввалги профил бўлса, унинг исми ва ёзувлари қайта кўринади.</p></div><button class="btn primary" id="profReg">Рўйхатдан ўтиш</button></div>`; box.querySelector('#profReg').onclick=()=>obOpen(1); return; }
   box.innerHTML=`<div class="setrow"><div><h3>Профил</h3><p class="hint">${[P.ism,P.fam].filter(Boolean).map(esc).join(' ')||'Исм киритилмаган'}${P.yosh?' · '+P.yosh+' ёш':''}${P.reader?' · фақат ўқиш учун':''}</p></div><div class="grp wrapbtns"><button class="btn" id="profEdit">Ўзгартириш</button><button class="btn" id="profGuest" aria-describedby="guestHint">Меҳмон режимига ўтиш</button></div></div>
    <p class="hint" id="guestHint">Меҳмон режими тақвимни яширади, аммо алоҳида профил яратмайди. Бу қурилмада профилни қайта очган одам аввалги исм ва ёзувларни кўра олади.</p>
    <div class="setrow"><div><h3>Одат ва тақвим</h3><p class="hint">Ҳайз, поклик ва нифос одати, намоз вақтлари Тақвимим ичидаги созламаларда.</p></div><button class="btn" data-go="#kundalik">Тақвимимга ўтиш</button></div>`;
+  const guestHint=box.querySelector('#guestHint'), menu=document.getElementById('smMenu');
+  if(guestHint && menu) menu.after(guestHint);
   box.querySelector('#profEdit').onclick=()=>obOpen(1); box.querySelector('#profGuest').onclick=()=>{ KD.prof.reader=true; kdSave(); bnavMode(); route(); }; box.querySelector('[data-go]').onclick=()=>go('#kundalik');
 }
 
@@ -5381,7 +5383,9 @@ const VER=(window.TuhrNative&&TuhrNative.version&&/^\d/.test(TuhrNative.version)
 const SRC=`<p>Ушбу илова Ҳанафий фақиҳи <b>Пир Алий Биргивий</b>нинг <b>«Зухрул мутааҳҳилийн фий масааилил ҳайз»</b> рисоласи ҳамда унга муҳаққиқ <b>Ибн Обидин</b> тарафидан ёзилган шарҳ <b>«Манҳалул варидийн мин биҳаарил файз аъла зухрил мутааҳҳилийн фий масааилил ҳайз»</b> китобларига асосланган.</p>
 <p class="hint" style="margin:0">Ҳисоблар рисоладаги қоидалар асосида бажарилади.</p>${window.TuhrDisc?window.TuhrDisc():''}`;
 function srcCard(where){ const d=document.createElement('div'); d.className='card srccard'; d.id='srcCard-'+where; d.innerHTML='<p class="label">Манба ҳақида</p>'+SRC; return d; }
-function talimSrc(){ const P=$('#p-talim'); if(!P||P.querySelector('#srcCard-t')) return; const head=P.querySelector(':scope > .phead'); if(!head) return; (P.querySelector('#textra')||head).after(srcCard('t')); }
+function talimSrc(){ const P=$('#p-talim'); if(!P||P.querySelector('#srcCard-t')) return; const head=P.querySelector(':scope > .phead'); if(!head) return; const more=P.querySelector('#textra');
+  const compact=matchMedia('(max-height:800px), (max-width:380px)').matches || ['l','xl'].includes(document.documentElement.dataset.fs);
+  (compact && more ? more : head).after(srcCard('t')); }
 
 /* ---------- 2. Мурожаат учун (алоқа маълумотлари бу ерда) ---------- */
 /* Telegram бот ҳаволаси: шу ерга ёзилса, «Мурожаат учун»да «Telegram орқали ёзиш» тугмаси чиқади.
@@ -5610,6 +5614,8 @@ function place(){
   if(!built) return;
   const menu=$('#smMenu');
   put($('#profCard'),host,menu);
+  const hint=host.querySelector('#profCard #guestHint');
+  if(hint && menu) menu.after(hint);
   const look=host.querySelector('.skn'); const lc=look&&look.closest('.setcard'); if(lc){ lc.id=lc.id||'smLook'; put(lc,body('korinish')); }
   put(rowOf('.fss'),lc);
   put($('#prCard'),body('namoz'),$('#prManual'));
@@ -6352,7 +6358,7 @@ header.book .orn,header.book .subttl{display:none}
 .shcap .shd{flex:1;min-width:0}
 .shcap .shd b{display:block;font-weight:800;font-size:16.5px;line-height:1.25}
 .shcap .shd small{display:block;font-size:13.5px;color:var(--s-muted);font-weight:600;line-height:1.3}
-.shcap .shgear{flex:none;align-self:center;width:48px;height:48px;margin:0 -5px 0 0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--s-muted);opacity:.8;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s ease,opacity .2s ease}
+.shcap .shgear{flex:none;align-self:flex-start;width:36px;height:36px;margin:-4px -4px 0 0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--s-muted);opacity:.8;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s ease,opacity .2s ease}
 .shcap .shgear:active,.shcap .shgear:focus-visible{background:var(--s-base);opacity:1}
 .shcap .shgear svg{width:19px;height:19px}
 .shstack{position:relative;margin-top:44px}
@@ -6365,9 +6371,6 @@ header.book .orn,header.book .subttl{display:none}
 .shdial line.h{stroke:var(--s-hayz)} .shdial line.n{stroke:var(--s-primary)} .shdial line.p,.shdial line.g{stroke:var(--s-pokPetal)} .shdial line.d{stroke:var(--s-accentDeep)} .shdial line.t{stroke:var(--s-track)}
 .shnum{margin-top:-74px;display:flex;justify-content:center;align-items:baseline;gap:2px;position:relative}
 .shnum b{font-size:64px;font-weight:900;letter-spacing:-.03em;line-height:1;font-variant-numeric:lining-nums tabular-nums}
-.shnum.shpregtime{flex-direction:column;align-items:center;gap:3px;margin-top:max(-70px,-17vw)}
-.shnum.shpregtime b{font-size:clamp(38px,13vw,56px)}
-.shnum.shpregtime span{font-size:18px}
 .shnum span{font-size:21px;font-weight:800;color:var(--s-muted)}
 .shchip{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:4px 14px 4px 11px;border-radius:999px;font-weight:800;font-size:14.5px;margin-top:8px;background:var(--s-pokTint);color:var(--s-pok)}
 .shchip i{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
@@ -6647,14 +6650,7 @@ details.qa summary>span{min-width:0;overflow-wrap:anywhere}
 
 /* ---------- қон вақтини танлаш ойнаси ва бош саҳифадаги ҳаволалар ---------- */
 .hqlinks{display:flex;flex-direction:column;align-items:center;gap:0;margin:6px 10px 0}
-#setPregDate{margin-top:12px;min-height:48px}
-.first-entry h2{font-size:22px;line-height:1.25;margin:10px 0 0}
-.shacts .btn:disabled{display:none}
-.setup-prompt{margin:20px 0 44px}
-.setup-prompt .btn{margin-top:12px;min-height:48px}
-.shhero .pray{min-height:48px}
-.shcap .shgear:focus-visible,.shacts .btn:focus-visible,.hqlinks .link-sec:focus-visible{outline:3px solid var(--s-primary);outline-offset:2px}
-.hqlinks .link-sec{display:block;margin:0;font-size:14px;line-height:1.35;text-align:center;min-height:48px;padding:9px 6px}
+.hqlinks .link-sec{display:block;margin:0;font-size:14px;line-height:1.35;text-align:center;min-height:0;padding:9px 6px}
 .hqlinks .link-sec u{text-decoration-thickness:1.5px;text-underline-offset:3px}
 #tuhrSheet .hqf{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;margin:0 0 12px}
 #tuhrSheet .hqc{margin:0 0 12px}
@@ -6667,10 +6663,14 @@ details.qa summary>span{min-width:0;overflow-wrap:anywhere}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea{font-size:16px!important}
 :root[data-fs="s"] main#app :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea){font-size:17.5px!important}
-#app .snav{flex-wrap:wrap;overflow:visible}
-#app .snav button,#app .snav2 button{white-space:normal;min-height:44px;min-width:0;overflow-wrap:anywhere}
-#app #p-kundalik .snav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(min-width:680px){#app #p-kundalik .snav{grid-template-columns:1fr 1fr 1.5fr 1fr}}
+.hcal{margin:22px 0 14px;border-radius:26px}
+.hcal .label{margin:0 0 10px}
+.hcal .shlgd{margin-top:12px}
+</style>
+
+<style id="tuhr-accessibility">
+#onb #obTitle:focus{outline:none!important}
+#p-sozlama[data-sv]:not([data-sv=""]) > #guestHint{display:none}
 #app #p-calc .qrow{padding-inline:0;grid-template-columns:1fr 44px;align-items:center}
 #app #p-calc .qrow .qn{grid-area:1/1;text-align:start}
 #app #p-calc .qrow .rm{grid-area:1/2;min-height:44px;min-width:44px}
@@ -6687,203 +6687,42 @@ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]
     #app #p-calc .qrow .fld:nth-of-type(2){grid-area:2/1/3/3;width:calc(50% - 8px);justify-self:end}
   }
 }
-.hcal{margin:22px 0 14px;border-radius:26px}
-.hcal .label{margin:0 0 10px}
-.hcal .shlgd{margin-top:12px}
-</style>
 
-<style id="tuhr-ramkasiz">
-/* Tuhr · Ramkasiz */
-html[data-skin]{
- --s-base:var(--s-surface);--s-r-card:0px;--s-r-btn:9px;--s-r-in:6px;
- --shadow:none;--cshadow:none;--s-clay:none;--s-btnsh:none;--s-rim:none;--s-rimSoft:none;
- --heading:Georgia,"Times New Roman",serif;
-}
-html[data-skin="pushti"][data-theme="light"]{
- --s-surface:#fffbf7;--s-ink:#322229;--s-muted:#705963;--s-primary:#923554;--s-primary2:#923554;
- --s-track:#ebdeda;--s-pearl1:#f8efed;--s-primaryTint:#f6e6e8;--s-pRGB:146,53,84;
-}
-@media (prefers-color-scheme:light){html[data-skin="pushti"]:not([data-theme]){
- --s-surface:#fffbf7;--s-ink:#322229;--s-muted:#705963;--s-primary:#923554;--s-primary2:#923554;
- --s-track:#ebdeda;--s-pearl1:#f8efed;--s-primaryTint:#f6e6e8;--s-pRGB:146,53,84;
-}}
-html body::before,.shb1,.shb2,#profCard::after{display:none}
-html body,html #onb,html #opening,html #tuhrLock{background:var(--s-surface)!important}
-html body :is(main,#onb,.shell,#bnav) *{box-shadow:none!important;text-shadow:none}
-html body :is(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--s-primary)!important;outline-offset:2px}
-html body :is(.card,.card .card,details.mc,dl.lug,.reader,.toc,.acard,.hcard,.gcard,.pgtool,.pg,.pgask,.oqi,.oqs,.srccard,.chatcard,.obbig,.qcard,.shcap,.shhero,.shpg,.svbtn,.rowsf,.sumbox,.gbox,.side,.ftile,.hic,.calnav,.obox,.obopt,.cform,.pray,.ibox,.qrow,.shav,.chv,.tlink,.shchip,.seg,.optseg,.snav2,.tabrow,.shell nav.tabs){
- background:transparent!important;border:0;border-radius:0;padding-inline:0
-}
-html body :is(.svbtn,.obbig,.shpg,.acard,details.mc,.hcard,.pgtool,.oqi,.srccard,.qrow,.obopt){border-bottom:1px solid var(--rule)!important}
-html body :is(.card,.reader,.cform,.rowsf){padding-block:10px}
-html body :is(.reader,.text){max-width:68ch;margin-inline:auto}
-html body :is(.svbtn,.obbig,.shpg,.acard,.hcard,.obopt,.oqi){padding-block:16px;color:var(--ink)}
-html body :is(.svbtn .ti,.hic,.ftile,.shpg .orb,.chv){background:none;color:var(--rubric)}
-html body :is(.svbtn .ti,.hic,.shpg .orb){width:34px}
-html body :is(.svbtn,.obbig,.acard,.hcard,.shpg):hover{background:var(--soft)!important}
-html #profCard{--s-pcText:var(--ink);padding-inline:0}
-html #profCard .setrow>div:first-child{display:block}
-html #profCard .setrow>div:first-child::before{display:none}
-html #profCard .hint{color:var(--ink2)}
-html #profCard .btn:not(.primary){color:var(--rubric)}
-html body :is(.btn,.btn.big,.btn.pill2,.btn.wide,.chv,.calnav .btn){border-radius:8px;min-height:44px}
-html body .btn.primary{background:var(--rubric);color:var(--s-onPrimary)}
-html body :is(.tab,.seg label,.optseg button,.snav2 button,.tchips button,.chip,.side button){
- color:var(--ink2);border-radius:0;background:none;border:0;min-height:44px
-}
-html body :is(.tab[aria-selected=true],.seg input:checked+label,.optseg button[aria-pressed=true],.snav2 button[aria-selected=true],.tchips button[aria-pressed=true],.chip[aria-pressed=true],.side button[aria-current=true]){
- color:var(--rubric);font-weight:800;background:transparent;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px
-}
-html body .seg input:focus-visible+label{outline:2px solid var(--rubric)}
-html body .seg.v2 label{display:flex;gap:8px;padding-inline:4px}
-html body .seg.v2 input:checked+label{border-block-end:2px solid var(--rubric)!important;text-decoration:none}
-html body :is(.fld,.form,.obcard,.search,.tsearch,.oqs) :is(input:not([type=radio]):not([type=checkbox]):not([type=range]),select,textarea){
- background-color:transparent;border-radius:0;border:0;border-bottom:1px solid var(--ink2);padding-inline-start:3px;color:var(--ink)
-}
-html body .obopt:has(input:checked){font-weight:bold;color:var(--rubric)}
-html body :is(.phead,.svhead,.rhead,.panel,.obcard,.hello,.first-entry)>h2,html .calnav b{
- font-family:var(--heading);font-weight:500;letter-spacing:-.026em;line-height:1.15
-}
-html body :is(.phead,.svhead,.rhead,.panel,.obcard,.hello,.first-entry)>h2{font-size:clamp(31px,8vw,40px)}
-html body :is(.label,.eyebrow,.barlbl){font-weight:800;letter-spacing:.1em;color:var(--rubric)}
-html body .shcap{gap:10px;padding:4px 0 15px;border-bottom:1px solid var(--rule)}
-html body .shcap .shav{width:36px;height:36px;border-radius:50%;color:var(--rubric);background:var(--glow)!important;font-size:17px}
-html .shcap .shd b{font-size:15px;font-weight:750}
-html .shcap .shgear{background:transparent;color:var(--ink)}
-html .shcap .shgear svg{width:23px;height:23px}
-html .shstack{margin:0}
-html body .shhero{padding:0 0 12px}
-html .shhero .pray{position:static;max-width:100%;width:fit-content;justify-content:flex-start;margin:4px 0 16px;padding:0;min-height:44px}
-html .shhero .pray::before{background:var(--rubric)}
-html .shhero.first-entry{text-align:left;padding-block-end:18px}
-html .shhero.first-entry .hnote{margin:10px 0 0;max-width:48ch;line-height:1.55;font-size:16px;font-weight:500}
-html .shhero.first-entry:not(:has(.pray)){padding-top:28px}
-html .shacts{margin:0;align-items:center}
-html .shacts .btn{min-height:50px;border-radius:9px}
-html .shacts .btn:not(.primary){background:var(--soft);color:var(--ink)}
-html .hqlinks{margin:5px 0}
-html body .card.hcal{margin-top:18px;border-top:1px solid var(--rule);padding-top:22px}
-html .calnav{padding:4px 0}
-html .calnav .btn{background:transparent;color:var(--rubric)}
-html .calnav b{font-size:24px}
-html .calg .cd:not([class*="k-"]):not(.today):not(.pred){background:transparent}
-html .calg .cd.today{outline:2px solid var(--rubric);outline-offset:-2px}
-html .calg .cd{border-radius:7px}
-html #onb .obcard{padding-inline:0}
-html #onb .obcard:has(#obReg) h2{font-size:56px;color:var(--rubric)}
-html #onb .obbig{align-items:flex-start;gap:14px}
-html #onb .obbig::after{content:'›';font-size:26px;color:var(--rubric);margin-inline-start:auto}
-html #onb .obbig small{font-weight:500;font-size:14px;line-height:1.55}
-html #onb .obchoice{gap:0}
-html #onb .obcard:has(#obReg) .lead{font-size:17px;font-weight:500;line-height:1.55}
-html .tuhr-flower{float:right;width:78px;height:auto;margin:-8px 0 0 12px;color:var(--rubric);pointer-events:none}
-html .obcard .tuhr-flower{width:88px}
-html .shhero .tuhr-flower+h2{margin:0}
-html .shhero.first-entry::after{display:block;content:"";clear:both}
-@media(max-width:760px){
- html main#app{padding-inline:clamp(16px,5.3vw,24px);padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
- html body #bnav{left:0;right:0;bottom:0;gap:0;padding:0 4px env(safe-area-inset-bottom,0px);box-shadow:none!important;border:0;border-top:1px solid var(--rule);background:var(--s-surface);border-radius:0}
- /* Match the four reading sizes without zooming the fixed navigation bar. */
- html #bnav{--nav-size:clamp(12px,3.2vw,13px);--nav-scale:1}
- html[data-fs="s"] #bnav{--nav-scale:.92}
- html[data-fs="l"] #bnav{--nav-scale:1.1}
- html[data-fs="xl"] #bnav{--nav-scale:1.2}
- html body #bnav button{position:relative;background:none;color:var(--ink2);min-height:64px;border-radius:0;font-size:calc(var(--nav-size) * var(--nav-scale));font-weight:650;transform:none;white-space:normal;overflow-wrap:anywhere;justify-content:flex-start}
- html body #bnav button .bi{flex:none;display:grid;place-items:center;height:24px}
- html body #bnav button[data-b="talim"]{flex-grow:1.08}
- html body #bnav button[data-b="bosh"]{flex-grow:.92}
- html body #bnav button .bi{color:inherit}
- html body #bnav button[aria-current=true]{color:var(--rubric);font-weight:850}
- html body #bnav button[aria-current=true]::before{position:absolute;content:'';width:30px;height:3px;background:currentColor;top:0;left:calc(50% - 15px)}
-}
-@media(min-width:761px){
- html .shell nav.tabs{background:none;box-shadow:none;padding:0;border-radius:0}
- html .shell .tabrow{padding:0}
- html .shell .tab[aria-selected=true]{background:none;color:var(--rubric)}
- html #app .panel{max-width:760px;margin-inline:auto}
- html .shhero .tuhr-flower{width:105px}
-}
-@media(max-width:349px){html .shhero .tuhr-flower{width:55px}}
-@media (forced-colors:active){html body button{border:1px solid ButtonText}}
-
-html body #bnav button[aria-current=true],html body #bnav button[aria-current=true] .bi,html body header .hbtn{
- background:none!important;box-shadow:none!important;color:var(--rubric)!important;transform:none!important
-}
-html #bnav button[aria-current=true]::after{display:none}
-html body #obTitle[tabindex="-1"]:focus-visible{outline:none!important}
-html #onb .obcard:has(#obReg) h2{min-height:100px;padding-top:18px}
-html body #app .snav,html body #app .snav button,html #app .seg.v2 label,html #app .svbtn .ti,html #app .rgrid .rl,html #app fieldset.odat,html #app .kdnote:not(.bad),html #app .sample{
- background:none!important;border-radius:0;border:0;box-shadow:none!important
-}
-html #app .seg.v2 label{color:var(--ink2)!important;justify-content:flex-start}
-html #app .seg.v2 input:checked+label{color:var(--rubric)!important;border-bottom:2px solid var(--rubric)!important}
-html #app .seg.v2 label small{opacity:1}
-html #app fieldset.odat,html #app .kdnote:not(.bad),html #app .sample{padding-inline:0}
-html body #app .snav{padding:0;gap:0;border-bottom:1px solid var(--rule)}
-html body #app .snav button[aria-selected=true]{border-bottom:2px solid var(--rubric);color:var(--rubric)}
-html #app .svmenu{display:flex;flex-direction:column;gap:0}
-html #app .svmenu .svbtn{display:flex;align-items:center;gap:16px;width:100%;text-align:start}
-html #app .svmenu .svbtn .ti{flex:none;height:36px;color:var(--rubric)}
-html #app .svmenu .svbtn .tx{flex:1}
-html #app .svmenu .svbtn .chv{display:grid}
-html #app .shcap{border-bottom:1px solid var(--rule)}
-html #app .shcap .shav{background:var(--glow)!important}
-html #app .card.hcal{border-top:1px solid var(--rule)}
-html #app .shacts .btn{min-height:50px}
-html #app .calg .cd:not(.today):not([class*="k-"]) small.hj{color:var(--ink2)}
-html #app .calg .cd:not(.today):not([class*="k-"]){font-weight:700}
-html #app .calg .cd small.hj{font-weight:550}
-html #app .shhero .pray{margin-bottom:22px}
-html #app .shhero .tuhr-flower{margin-top:0}
-html #app :is(.svhead,.phead,.rhead) h2{font-family:var(--heading);font-weight:500}
-@media(max-width:760px){html body main#app{padding-inline:4px}}
-@media(min-width:761px){html #app #p-bosh{max-width:640px}}
-html body header .hbtn{transform:translateY(-50%)!important}
-html #app .seg.v2 label{border:0!important}
-html #app .svmenu .svbtn{flex-direction:row;min-height:80px;justify-content:flex-start}
-html #app .svmenu .svbtn .tx{width:auto}
-html #app .svmenu .svbtn .chv{width:22px;flex:none}
-html #app .svmainh h2{font:500 32px/1.15 var(--heading)}
-html #app .shcap .shav{border-radius:50%}
-html #app .card.hcal{margin-top:8px;padding-top:16px}
-html #app .hcal .calg{row-gap:1px}
-html #app .hcal .calnav{padding-block:0}
-html #app .shhero .pray{margin-bottom:14px}
-html #app .shhero.first-entry .hnote{font-size:16px}
-html #app .shhero .tuhr-flower{margin-inline-start:10px}
-html #app .shhero.first-entry h2{letter-spacing:-.03em}
+.shnum.shpregtime{flex-direction:column;align-items:center;gap:3px;margin-top:max(-70px,-17vw)}
+.shnum.shpregtime b{font-size:clamp(38px,13vw,56px)}
+.shnum.shpregtime span{font-size:18px}
+#setPregDate{margin-top:12px;min-height:48px}
+.first-entry h2{font-size:22px;line-height:1.25;margin:10px 0 0}
+.setup-prompt{margin:20px 0 44px}
+.setup-prompt .btn{margin-top:12px;min-height:48px}
+.shcap .shgear:focus-visible,.shacts .btn:focus-visible,.hqlinks .link-sec:focus-visible{outline:3px solid var(--s-primary);outline-offset:2px}
 html body #app [hidden]{display:none!important}
-
-</style>
-<style>
 #p-savol .sq:disabled,#p-savol #svq:disabled{cursor:default;opacity:.66}
 #p-savol #svRead{margin-bottom:16px}
 #p-talim #chl .ch{scroll-margin-block:76px}
-/* Keep chapter metadata and excerpts full-width on narrow screens. */
-@media(max-width:760px) {
-  #p-talim .tsearch{gap:6px;padding-inline:8px 6px}
-  #p-talim #chl .ch{
-    grid-template-columns:26px minmax(0,1fr) 20px;column-gap:8px;
-    border:0;border-bottom:1px solid var(--rule);border-radius:0;
-    padding:13px 2px 16px;background:transparent;
-  }
-  #p-talim .ch .chd{display:none}
-  #p-talim .ch .chi,#p-talim .ch .chv{grid-row:1;width:100%;height:auto;background:none}
-  #p-talim .ch .chi{grid-column:1;font-size:21px}
-  #p-talim .ch .chv{grid-column:3}
-  #p-talim .ch .chb{display:contents}
-  #p-talim .ch .chb>b{grid-column:2;grid-row:1;overflow-wrap:anywhere}
-  #p-talim .ch .chb>span{grid-column:1/-1;min-width:0;overflow-wrap:anywhere;margin-top:8px}
-  #p-talim .ch .snip{background:none;padding:0}
-  #p-talim .ch .chm{gap:5px}
-}
-</style>
-<style>
-#p-talim .tfpanel{padding:0;border:0;background:none}
-#p-talim .tfpanel .tchips{display:flex;flex-wrap:wrap;gap:2px 8px;margin:0;padding:0;overflow:visible}
+#p-talim .tfpanel .tchips{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
 #p-talim #tfp .tchips button{flex:1 1 auto;padding:6px;min-height:44px;max-width:100%;overflow-wrap:anywhere}
-#p-talim #tactive{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;margin-block:4px 8px;color:var(--ink);font-weight:700}
+#p-talim #tactive{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 12px;margin-block:4px 8px;color:var(--ink);font-weight:600}
 #p-talim #treset{font-size:14px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 #p-talim #tcount{line-height:1.5}
+@media(max-width:760px){
+  html[data-fs="s"] #bnav button{font-size:11.5px}
+  html[data-fs="l"] #bnav button{font-size:13.5px}
+  html[data-fs="xl"] #bnav button{font-size:14.5px}
+  #p-talim #chl .ch:has(.snip){padding-inline:8px;column-gap:8px}
+  #p-talim .ch:has(.snip) .chb{display:contents}
+  #p-talim .ch:has(.snip) .chb>b{grid-column:3;grid-row:1;overflow-wrap:anywhere}
+  #p-talim .ch:has(.snip) .chv{grid-column:4;grid-row:1}
+  #p-talim .ch:has(.snip) .chb>span{grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:370px){
+  #p-talim .tsearch{gap:6px;padding-inline:8px 6px}
+  #bnav button[data-b="talim"]{flex-grow:1.13}
+  #bnav button[data-b="bosh"]{flex-grow:.87}
+}
+@media(max-width:370px),(max-width:540px) and (orientation:portrait){
+  html:is([data-fs=l],[data-fs=xl]) #p-kundalik .snav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  html:is([data-fs=l],[data-fs=xl]) #app .snav button{white-space:normal;min-width:0;overflow-wrap:anywhere}
+}
 </style>
 </body></html>

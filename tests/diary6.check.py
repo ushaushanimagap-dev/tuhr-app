@@ -21,7 +21,11 @@ with sync_playwright() as pw:
     page.click('#opening')
     hero=page.locator('#p-bosh .shhero')
     dial=hero.locator('.shdial')
-    expect(hero).to_contain_text('Биринчи ёзув')
+    expect(hero).to_contain_text('Ҳали ёзув йўқ')
+    expect(dial).to_be_visible()
+    expect(page.locator('#hqStart')).to_be_enabled()
+    expect(page.locator('#hqStop')).to_be_visible()
+    expect(page.locator('#hqStop')).to_be_disabled()
 
     def record(end, script):
         page.evaluate("""([end,script])=>{

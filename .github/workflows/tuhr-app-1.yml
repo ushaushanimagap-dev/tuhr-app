@@ -2,12 +2,6 @@ name: Tuhr yigish v3
 
 on:
   workflow_dispatch:
-    inputs:
-      reuse14:
-        description: 'Run the emulator against verified 1.0.14 without rebuilding'
-        required: false
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -17,7 +11,6 @@ env:
 
 jobs:
   build:
-    if: ${{ !inputs.reuse14 }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -262,7 +255,7 @@ jobs:
         run: |
           set -e
           page=android/app/src/main/assets/public/index.html
-          for test in tests/{sync11,score11,ui11,date11,legacy,copies,journey,roundtrip,data4}.check.py; do
+          for test in tests/{sync11,score11,ui11,date11,legacy,copies,journey,roundtrip,data4,original}.check.py; do
             python "$test" "$page"
           done
 
@@ -305,23 +298,17 @@ jobs:
 
   android-smoke:
     needs: build
-    if: ${{ always() && !cancelled() && (inputs.reuse14 || needs.build.result == 'success') }}
     permissions:
       actions: read
       contents: read
     env:
-      CODE: ${{ inputs.reuse14 && '14' || github.run_number }}
+      CODE: ${{ github.run_number }}
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: tuhr-1.0.${{ env.CODE }}
-          github-token: ${{ github.token }}
-          run-id: ${{ inputs.reuse14 && '52869090821' || github.run_id }}
-      - name: Check uploaded AAB checksum before testing
-        if: inputs.reuse14
-        run: echo 'bc62e8a43107690411bd61eef45d881a0efcda1a33e656668fc26519965f5ae7  tuhr-1.0.14.aab' | sha256sum -c -
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
